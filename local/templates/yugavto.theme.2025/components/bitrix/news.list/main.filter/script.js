@@ -511,6 +511,27 @@ function initMainFilterStoreListeners() {
     const store = window.YAppStore;
     if (!store) return;
 
+    const normalizeCities = (list) => [...new Set((list || []).map(v => String(v).trim()).filter(Boolean))].sort().join(',');
+    const allCitiesCount = new Set($('.top-menu-cities-item').map((_, el) => $(el).data('name')).get()).size || 4;
+    const rawServerCity = String(window.YAPP?.MAIN_FILTER?.CITY || '');
+    const serverCityList = rawServerCity ? rawServerCity.split(',').map(v => v.trim()).filter(Boolean) : [];
+    const normalizedServerCity = serverCityList.length >= allCitiesCount ? '' : normalizeCities(serverCityList);
+    const normalizedClientCity = store.city.length >= allCitiesCount ? '' : normalizeCities(store.city);
+
+    if (normalizedServerCity !== normalizedClientCity) {
+        window.YAPP.MAIN_FILTER.getCISCounts();
+        window.YAPP.MAIN_FILTER.getData({
+            update: { price: true, models: true, brands: true, data: true },
+            data: {
+                entity: store.entity || 'new',
+                price: [],
+                brands: [],
+                models: [],
+                city: store.city.join()
+            }
+        });
+    }
+
     store.addEventListener('entity:changed', (e) => {
         let post = {
             update: { price: true, models: true, brands: true, data: true },
