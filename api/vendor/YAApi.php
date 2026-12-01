@@ -959,26 +959,31 @@
 
         public static function apiMainFilter($query) {
             
-            $POST = json_decode($query['query'], true);
+            $POST = json_decode((string)($query['query'] ?? ''), true);
+            $data = (is_array($POST) && is_array($POST['data'] ?? null)) ? $POST['data'] : [];
 
             $url = 'https://'.YApp::GO_API_DOMAIN.'/api/v1/cis/filter?token=ef6541490c8bb9d481d37020b6a1953e';
-            $url .= '&type='.(($POST['data']['entity']) ?: 'new');
-            if ( $POST['data']['city'] ) $url .= '&city='.$POST['data']['city'];
-            if ( !empty($POST['data']['brands']) ) {
+            $url .= '&type='.(($data['entity'] ?? '') ?: 'new');
+            if ( !empty($data['city']) ) $url .= '&city='.urlencode((string)$data['city']);
+            if ( !empty($data['brands']) && is_array($data['brands']) ) {
                 $tmp = [];
-                foreach( $POST['data']['brands'] as $item ) $tmp[] = $item['value'];
+                foreach( $data['brands'] as $item ) {
+                    if (is_array($item) && isset($item['value'])) $tmp[] = $item['value'];
+                }
                 sort($tmp);
                 $url .= '&brand='.implode(',', $tmp); 
             }
-            if ( !empty($POST['data']['models']) ) {
+            if ( !empty($data['models']) && is_array($data['models']) ) {
                 $tmp = [];
-                foreach( $POST['data']['models'] as $item ) $tmp[] = $item['value'];
+                foreach( $data['models'] as $item ) {
+                    if (is_array($item) && isset($item['value'])) $tmp[] = $item['value'];
+                }
                 sort($tmp);
                 $url .= '&model='.implode(',', $tmp);
             }
-            if ( !empty($POST['data']['price']) ) {
+            if ( !empty($data['price']) && is_array($data['price']) && count($data['price']) >= 2 ) {
                 $tmp = [];
-                foreach( $POST['data']['price'] as $item ) $tmp[] = (int)$item;
+                foreach( $data['price'] as $item ) $tmp[] = (int)$item;
                 sort($tmp);
                 $url .= '&price_from='.$tmp[0].'&price_to='.$tmp[1];
             }
@@ -1085,16 +1090,25 @@
                 array_multisort(array_column($brands, 'vehicles'), SORT_DESC, SORT_NUMERIC, $brands);
                 array_multisort(array_column($s_brands, 'name'), SORT_ASC, SORT_STRING, $s_brands);
             }
+            $entity = !empty($POST['entity']) ? (string)$POST['entity'] : 'new';
+            $cityBasePrefix = '/cars/' . $entity . '/';
+            $cityParts = !empty($POST['city']) ? array_values(array_filter(array_map('trim', explode(',', (string)$POST['city'])))) : [];
+            if (count($cityParts) === 1) {
+                $cityAlias = YApp::getCityAlias($cityParts[0]);
+                if (!empty($cityAlias)) {
+                    $cityBasePrefix .= $cityAlias . '/';
+                }
+            }
             ?>
             <div class="row mb-3">
 				<div class="col">
 					<div class="row brands-on-main-title">
 						<div class="col-9">
-							<div class="h3 block-title"><?= (($POST['entity']=='new')?'Новые автомобили':'Автомобили с пробегом');?> в наличии</div>
-							<a href="#" role="top-menu-cities" class="c-yadarkgray c-h-yablack">в <?= $POST['in_city'];?></a>
+							<div class="h3 block-title"><?= (($entity=='new')?'Новые автомобили':'Автомобили с пробегом');?> в наличии</div>
+							<a href="#" role="top-menu-cities" class="c-yadarkgray c-h-yablack">в <?= htmlspecialchars((string)($POST['in_city'] ?? ''));?></a>
 						</div>
 						<div class="col-3 d-flex justify-content-end align-items-center text-minus">
-							<a href="/cars/<?= (($POST['entity'])?:'new');?>/" class="c-yablack c-h-yadarkgray text-decoration-none block-title-link d-flex align-items-center">
+							<a href="<?= $cityBasePrefix;?>" class="c-yablack c-h-yadarkgray text-decoration-none block-title-link d-flex align-items-center">
 								Все марки
 								<div class="info-arrow d-inline-block ms-2"></div>
 							</a>
@@ -1104,9 +1118,10 @@
 			</div>
             <div class="row brands-on-main-items text-minus">
                 <?php if ( !empty($s_brands) ) { ?>
-                    <?php foreach ( array_chunk($brands, 14)[0] as $k => $item ) { ?>
+                    <?php foreach ( (array_chunk($brands, 14)[0] ?? []) as $k => $item ) { ?>
+                    <?php $brandHref = str_replace('/cars/' . $entity . '/', $cityBasePrefix, ($item['path'] ?? '') . '/'); ?>
                     <div>
-                        <a href="<?= $item['path'];?>/" class="c-yablack c-h-yadarkgray text-uppercase d-flex justify-content-between align-items-center text-decoration-none ">
+                        <a href="<?= $brandHref;?>" class="c-yablack c-h-yadarkgray text-uppercase d-flex justify-content-between align-items-center text-decoration-none ">
                             <span><?= $item['name'];?></span>
                             <span class="count me-2"><?= $item['vehicles'];?></span>
                         </a>
@@ -1127,16 +1142,17 @@
 					<div class="col">
 						<div class="row brands-on-main-title">
 							<div class="col-12">
-								<div class="h3 block-title"><?= (($POST['entity']=='new')?'Новые автомобили':'Автомобили с пробегом');?> в наличии</div>
-								<a href="#" role="top-menu-cities" class="c-yadarkgray c-h-yablack">в <?= $POST['in_city'];?></a>
+								<div class="h3 block-title"><?= (($entity=='new')?'Новые автомобили':'Автомобили с пробегом');?> в наличии</div>
+								<a href="#" role="top-menu-cities" class="c-yadarkgray c-h-yablack">в <?= htmlspecialchars((string)($POST['in_city'] ?? ''));?></a>
 							</div>
 						</div>
 					</div>
 				</div>
 				<div class="row brands-on-main-items text-minus">
 					<?php foreach ( $s_brands as $k => $item ) { ?>
+					<?php $brandHref = str_replace('/cars/' . $entity . '/', $cityBasePrefix, ($item['path'] ?? '') . '/'); ?>
 					<div class="col-3 py-1">
-						<a href="<?= $item['path'];?>/" class="c-yablack c-h-yadarkgray text-uppercase d-flex justify-content-between align-items-center text-decoration-none ">
+						<a href="<?= $brandHref;?>" class="c-yablack c-h-yadarkgray text-uppercase d-flex justify-content-between align-items-center text-decoration-none ">
 							<span><?= $item['name'];?></span>
 							<span class="count me-3"><?= $item['vehicles'];?></span>
 						</a>
@@ -1147,7 +1163,7 @@
 					<div class="col">
 						<div class="row brands-on-main-title">
 							<div class="col-12 d-flex justify-content-end align-items-center text-minus">
-								<a href="/cars/<?= (($POST['entity'])?:'new');?>/" class="c-yablack c-h-yadarkgray text-decoration-none block-title-link d-flex align-items-center">
+								<a href="<?= $cityBasePrefix;?>" class="c-yablack c-h-yadarkgray text-decoration-none block-title-link d-flex align-items-center">
 									Все марки
 									<div class="info-arrow d-inline-block ms-2"></div>
 								</a>

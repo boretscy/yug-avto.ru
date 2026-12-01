@@ -46,6 +46,35 @@ $(document).on('click', '.top-menu [role="menu"]', function() {
     return false;
 });
 
+function getAllCityNamesFromMenu() {
+    const names = [];
+    $('.top-menu-cities-item').each(function(i, e) {
+        const name = $(e).data('name');
+        if (name && !names.includes(name)) names.push(name);
+    });
+    return names;
+}
+
+function syncCityMenuUI(cities) {
+    const allCities = getAllCityNamesFromMenu();
+    const targetCities = (Array.isArray(cities) && cities.length > 0) ? [...new Set(cities)] : allCities;
+
+    $('.top-menu-cities-item').removeClass('selected');
+    targetCities.forEach((name) => {
+        $('.top-menu-cities-item[data-name="' + name + '"]').addClass('selected');
+    });
+
+    if (allCities.length > 0 && targetCities.length >= allCities.length) {
+        $('.city-menu-title').text('Все города');
+    } else if (targetCities.length === 1) {
+        $('.city-menu-title').text(targetCities[0]);
+    } else {
+        $('.city-menu-title').text(targetCities.length + ' города');
+    }
+
+    return targetCities;
+}
+
 $(document).on('click', '.top-menu-cities-item', function() {
     $('.top-menu-cities-item[data-name="'+$(this).data('name')+'"]').toggleClass('selected');
     let cities = [];
@@ -54,26 +83,7 @@ $(document).on('click', '.top-menu-cities-item', function() {
         if ($(e).hasClass('selected')) cities.push($(e).data('name'));
     });
 
-    if (cities.length === 0) {
-        $('.top-menu-cities-item').addClass('selected');
-        $('.top-menu-cities-item').each(function(i, e) {
-            if ($(e).hasClass('selected')) cities.push($(e).data('name'));
-        });
-    }
-
-    const uniqueCities = [...new Set(cities)];
-
-    switch (uniqueCities.length) {
-        case 4:
-            $('.city-menu-title').text('Все города');
-            break;
-        case 1:
-            $('.city-menu-title').text(uniqueCities[0]);
-            break;
-        default:
-            $('.city-menu-title').text(uniqueCities.length + ' города');
-            break;
-    }
+    const uniqueCities = syncCityMenuUI(cities);
 
     if (window.YAppStore) {
         window.YAppStore.setCity(uniqueCities);
@@ -179,10 +189,16 @@ $(document).on('click', '.menu-search', function() {
     $('[role="menu-mobile"]').find('img:nth-child(2)').removeClass('d-none');
 });
 
-// Реактивное обновление счетчиков Избранного и Сравнения через YAppStore
+// Реактивное обновление счетчиков Избранного, Сравнения и Города через YAppStore
 function initTopMenuStoreListeners() {
     const store = window.YAppStore;
     if (!store) return;
+
+    syncCityMenuUI(store.city);
+
+    store.addEventListener('city:changed', (e) => {
+        syncCityMenuUI(e.detail.city || []);
+    });
 
     store.addEventListener('favorites:updated', (e) => {
         const count = e.detail.count;

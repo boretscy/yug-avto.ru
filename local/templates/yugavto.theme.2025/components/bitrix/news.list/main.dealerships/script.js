@@ -214,33 +214,54 @@ $(document).on('click', '.dealerships-on-main .form-dropcontainer .form-dropdown
     renderDealershipsPlacemarks();
 });
 
+function applyCityFilterToDealerships(selectedCities) {
+    const $cityItems = $('.dealerships-on-main .form-dropcontainer[data-list="CITY"] .form-droplist-item');
+    const allCityCount = $cityItems.length;
+    const cities = Array.isArray(selectedCities) ? selectedCities : [];
+
+    window.YAPP.DEALERSHIPS.DATA.CITY = [];
+    $cityItems.removeClass('selected');
+
+    if (cities.length > 0 && (allCityCount === 0 || cities.length < allCityCount)) {
+        $cityItems.each(function(i, e) {
+            if (cities.includes($(e).text().trim())) {
+                if (window.YAPP && window.YAPP.FORMS && window.YAPP.FORMS.dropDownSelect) {
+                    window.YAPP.FORMS.dropDownSelect($(e));
+                } else {
+                    $(e).addClass('selected');
+                }
+            }
+        });
+
+        $cityItems.each(function(i, e) {
+            if ($(e).hasClass('selected')) {
+                window.YAPP.DEALERSHIPS.DATA.CITY.push($(e).data('value'));
+            }
+        });
+    } else {
+        const $cityContainer = $('.dealerships-on-main .form-dropcontainer[data-list="CITY"]');
+        $cityContainer.removeClass('selected').find('.form-dropdown span').text($cityContainer.data('name') || 'Город');
+        if (window.YAPP?.FORMS?.MAIN_DEALERSHIPS?.CITY) {
+            window.YAPP.FORMS.MAIN_DEALERSHIPS.CITY.VALUE = [];
+        }
+    }
+
+    window.YAPP.DEALERSHIPS.buildVew();
+    renderDealershipsPlacemarks();
+}
+
 // Синхронизация с глобальным стором выбора города в шапке
 function initDealershipsStoreListeners() {
     const store = window.YAppStore;
     if (!store) return;
 
+    const $cityItems = $('.dealerships-on-main .form-dropcontainer[data-list="CITY"] .form-droplist-item');
+    if (store.city.length > 0 && ($cityItems.length === 0 || store.city.length < $cityItems.length)) {
+        applyCityFilterToDealerships(store.city);
+    }
+
     store.addEventListener('city:changed', (e) => {
-        const selectedCities = e.detail.city || [];
-        window.YAPP.DEALERSHIPS.DATA.CITY = [];
-
-        $('.dealerships-on-main .form-dropcontainer[data-list="CITY"] .form-droplist-item')
-            .removeClass('selected')
-            .each(function(i, e) {
-                if (selectedCities.includes($(e).text().trim())) {
-                    if (window.YAPP && window.YAPP.FORMS && window.YAPP.FORMS.dropDownSelect) {
-                        window.YAPP.FORMS.dropDownSelect($(e));
-                    }
-                }
-            });
-
-        $('.dealerships-on-main .form-dropcontainer[data-list="CITY"] .form-droplist-item').each(function(i, e) {
-            if ($(e).hasClass('selected')) {
-                window.YAPP.DEALERSHIPS.DATA.CITY.push($(e).data('value'));
-            }
-        });
-
-        window.YAPP.DEALERSHIPS.buildVew();
-        renderDealershipsPlacemarks();
+        applyCityFilterToDealerships(e.detail.city || []);
     });
 }
 

@@ -4,9 +4,22 @@ if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) die();
 use Bitrix\Main\Application;
 use Bitrix\Main\Data\Cache;
 
+$cityStr = '';
+if (!empty($_COOKIE['SELECTED_CITY']) && is_string($_COOKIE['SELECTED_CITY'])) {
+    $decodedCities = json_decode($_COOKIE['SELECTED_CITY'], true);
+    if (is_array($decodedCities)) {
+        $cleanCities = array_values(array_unique(array_filter(array_map('trim', array_map('strval', $decodedCities)))));
+        if (!empty($cleanCities)) {
+            sort($cleanCities);
+            $cityStr = implode(',', $cleanCities);
+        }
+    }
+}
+$arResult['CITY'] = $cityStr;
+
 $cache = Cache::createInstance();
 $cacheTime = 300; // 5 минут
-$cacheId = 'main_filter_api_data';
+$cacheId = 'main_filter_api_data_' . md5($cityStr);
 $cacheDir = '/main_filter_api';
 
 if ($cache->initCache($cacheTime, $cacheId, $cacheDir)) {
@@ -15,12 +28,13 @@ if ($cache->initCache($cacheTime, $cacheId, $cacheDir)) {
     $arResult['COUNTS'] = $vars['COUNTS'];
 } else {
     $goApi = 'https://'.YApp::GO_API_DOMAIN.'/api/v1/cis/filter?token=ef6541490c8bb9d481d37020b6a1953e';
+    $cityParam = ($cityStr !== '') ? '&city=' . urlencode($cityStr) : '';
 
-    $filterResp = YApp::httpGet($goApi.'&type=new');
+    $filterResp = YApp::httpGet($goApi.'&type=new'.$cityParam);
     $filterData = $filterResp ? json_decode($filterResp, true) : [];
     if (!is_array($filterData)) $filterData = [];
 
-    $usedResp = YApp::httpGet($goApi.'&type=used');
+    $usedResp = YApp::httpGet($goApi.'&type=used'.$cityParam);
     $usedFilter = $usedResp ? json_decode($usedResp, true) : [];
     if (!is_array($usedFilter)) $usedFilter = [];
 

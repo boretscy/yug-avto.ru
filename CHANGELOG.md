@@ -2,6 +2,12 @@
 
 ## [2026-12-01]
 ### Fixed
+- **Сквозная персонализация и фильтрация по городу (шапка, фильтр, бренды и карта ДЦ на главной):**
+  - В `api/vendor/YAApi.php`: в `apiMainFilter()` добавлено экранирование параметра `city` (`urlencode`) и безопасный разбор JSON; в `apiRenderMainFilterBrands()` добавлена подстановка алиаса города в ссылки брендов при выборе одного города и защита от PHP 8 TypeError.
+  - В `local/templates/yugavto.theme.2025/components/bitrix/news.list/main.filter/result_modifier.php` и `template.php`: ключ кеша `main_filter_api_data` привязан к `SELECTED_CITY`, параметр `city` передаётся в Go API, в JS экспортирован `YAPP.MAIN_FILTER.CITY`, а ссылки брендов и кнопки учитывают выбранный город.
+  - В `local/templates/yugavto.theme.2025/components/bitrix/menu/top/script.js`: добавлена синхронизация UI шапки с `window.YAppStore.city` при загрузке страницы и событии `city:changed`.
+  - В `local/templates/yugavto.theme.2025/components/bitrix/news.list/main.dealerships/script.js`: добавлено применение фильтра по городу из `window.YAppStore.city` при загрузке страницы (ранее работало только при клике).
+  - В `local/templates/yugavto.theme.2025/components/bitrix/news.list/main.filter/script.js`: при расхождении серверного города с `window.YAppStore.city` (например, при загрузке из композита) при старте страницы автоматически запрашиваются актуальные данные фильтра, счётчики и бренды.
 - **Автоматический сброс кеша сторис и композита главной при изменении акций (`IBLOCK_OFFERS = 13`):**
   - В `local/templates/yugavto.theme.2025/components/bitrix/news.list/main.filter/result_modifier.php`: запись Memcached-кеша сторис (`/main_filter_stories`) обёрнута в `TaggedCache` с регистрацией тега `iblock_id_13` (`YApp::IBLOCK_OFFERS`) при сохранении TTL `3600` секунд.
   - Добавлен обработчик `local/php_interface/classes/Local/Project/Handlers/MainStoriesCacheHandler.php` с подпиской в `local/php_interface/init.php` на события `OnAfterIBlockElementAdd`, `OnAfterIBlockElementUpdate` и `OnAfterIBlockElementDelete`: при изменении элементов инфоблока `13` выполняется очистка ключа `main_filter_stories_cached_v2` в `/main_filter_stories` и точечное удаление композитного кеша главной страницы (`/` и `/index.php`) при активном композите.

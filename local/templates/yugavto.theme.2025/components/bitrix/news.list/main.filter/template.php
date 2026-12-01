@@ -116,6 +116,16 @@ $this->setFrameMode(true);
 	</div>
 </div>
 <?php } ?>
+<?php
+	$cityNewBasePrefix = '/cars/new/';
+	$cityParts = !empty($arResult['CITY']) ? array_values(array_filter(array_map('trim', explode(',', (string)$arResult['CITY'])))) : [];
+	if (count($cityParts) === 1) {
+		$cityAlias = YApp::getCityAlias($cityParts[0]);
+		if (!empty($cityAlias)) {
+			$cityNewBasePrefix .= $cityAlias . '/';
+		}
+	}
+?>
 <div class="my-5 mt-3 mt-lg-5 main-filter">
 	<div class="container">
 		<div class="row mb-3">
@@ -274,7 +284,7 @@ $this->setFrameMode(true);
 								
 							</div>
 							<div class="col-lg-4 mt-4 mt-lg-5" role="link">
-								<a href="/cars/new/" class="d-block b-radius-yaradius15 bg-yayellow bg-h-yadarkyellow py-3 text-center c-yablack c-h-yablack text-decoration-none text-normal">
+								<a href="<?= $cityNewBasePrefix;?>" class="d-block b-radius-yaradius15 bg-yayellow bg-h-yadarkyellow py-3 text-center c-yablack c-h-yablack text-decoration-none text-normal">
 									Показать <span><?= number_format((int)$arResult['COUNTS']['NEW'], 0, '.', ' ');?></span> авто
 								</a>
 							</div>
@@ -348,7 +358,7 @@ $this->setFrameMode(true);
 									<a href="#" role="top-menu-cities" class="c-yadarkgray c-h-yablack">в <?= ($arResult['FILTER']['in_city'] ?? '');?></a>
 								</div>
 								<div class="col-3 d-flex justify-content-end align-items-center text-minus">
-									<a href="/cars/new/" class="c-yablack c-h-yadarkgray text-decoration-none block-title-link d-flex align-items-center">
+									<a href="<?= $cityNewBasePrefix;?>" class="c-yablack c-h-yadarkgray text-decoration-none block-title-link d-flex align-items-center">
 										Все марки
 										<div class="info-arrow d-inline-block ms-2"></div>
 									</a>
@@ -359,8 +369,9 @@ $this->setFrameMode(true);
 					<div class=" brands-on-main-items text-minus">
 						<?php $brands = $arResult['FILTER']['dropLists']['brands'] ?? []; ?>
 						<?php foreach ( (array_chunk($brands, 14)[0] ?? []) as $k => $item ) { ?>
+						<?php $brandHref = str_replace('/cars/new/', $cityNewBasePrefix, ($item['path'] ?? '') . '/'); ?>
 						<div class="">
-							<a href="<?= $item['path'];?>/" class="c-yablack c-h-yadarkgray text-uppercase d-flex justify-content-between align-items-center text-decoration-none ">
+							<a href="<?= $brandHref;?>" class="c-yablack c-h-yadarkgray text-uppercase d-flex justify-content-between align-items-center text-decoration-none ">
 								<span><?= $item['name'];?></span>
 								<span class="count me-2"><?= $item['vehicles'];?></span>
 							</a>
@@ -391,8 +402,9 @@ $this->setFrameMode(true);
 						<div class="row brands-on-main-items text-minus mb-5">
 							<?php $brands = $arResult['FILTER']['dropLists']['brands'] ?? []; ?>
 							<?php foreach ( $brands as $k => $item ) { ?>
+							<?php $brandHref = str_replace('/cars/new/', $cityNewBasePrefix, ($item['path'] ?? '') . '/'); ?>
 							<div class="col-3 py-1">
-								<a href="<?= $item['path'];?>/" class="c-yablack c-h-yadarkgray text-uppercase d-flex justify-content-between align-items-center text-decoration-none ">
+								<a href="<?= $brandHref;?>" class="c-yablack c-h-yadarkgray text-uppercase d-flex justify-content-between align-items-center text-decoration-none ">
 									<span><?= $item['name'];?></span>
 									<span class="count me-3"><?= $item['vehicles'];?></span>
 								</a>
@@ -403,7 +415,7 @@ $this->setFrameMode(true);
 							<div class="col">
 								<div class="row brands-on-main-title">
 									<div class="col-12 d-flex justify-content-end align-items-center text-minus">
-										<a href="/cars/new/" class="c-yablack c-h-yadarkgray text-decoration-none block-title-link d-flex align-items-center">
+										<a href="<?= $cityNewBasePrefix;?>" class="c-yablack c-h-yadarkgray text-decoration-none block-title-link d-flex align-items-center">
 											Витрина
 											<div class="info-arrow d-inline-block ms-2"></div>
 										</a>
@@ -455,5 +467,6 @@ $this->setFrameMode(true);
 	YAPP.MAIN_FILTER.brands = [];
 	YAPP.MAIN_FILTER.models = [];
 	YAPP.MAIN_FILTER.price = [];
+	YAPP.MAIN_FILTER.CITY = <?= json_encode($arResult['CITY'] ?? ''); ?>;
 	YAPP.MAIN_FILTER.DATA = <?= json_encode($arResult['FILTER'] ?: new stdClass()); ?>
 </script>
