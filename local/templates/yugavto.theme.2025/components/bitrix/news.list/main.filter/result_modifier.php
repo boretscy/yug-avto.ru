@@ -67,7 +67,7 @@ if ($storiesCache->initCache(3600, $storiesCacheId, $storiesCacheDir)) {
 } else {
     $arResult['STORIES'] = [];
     $rs = CIBlockElement::GetList(
-        ['SORT' => 'ASC'],
+        ['SORT' => 'ASC', 'ACTIVE_FROM' => 'DESC', 'ID' => 'DESC'],
         [
             'IBLOCK_ID' => YApp::IBLOCK_OFFERS,
             'ACTIVE' => 'Y',
