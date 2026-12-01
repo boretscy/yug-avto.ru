@@ -53,7 +53,7 @@ CompilationsOnMain_rangeInput_price.each(function(i, e) {
                 query: $('.main-compilations-data').data('query'),
                 link: $('.main-compilations-data').data('link'),
                 price: minRange + ',' + maxRange,
-                city: store ? store.city : null,
+                city: store ? store.city.join() : '',
                 entity: store ? store.entity : null
             };
             renderCompilations(data);
@@ -171,7 +171,7 @@ $(document).on('click', '.main-compilations .main-compilations-item', function()
         renderCompilations({
             query: {},
             link: '/cars/' + currentEntity + '/',
-            city: store ? store.city : null,
+            city: store ? store.city.join() : '',
             entity: currentEntity
         });
     } else {
@@ -181,7 +181,7 @@ $(document).on('click', '.main-compilations .main-compilations-item', function()
         renderCompilations({
             query: $(this).data('query-' + currentEntity),
             link: $(this).data('link-' + currentEntity) || ('/cars/' + currentEntity + '/'),
-            city: store ? store.city : null,
+            city: store ? store.city.join() : '',
             entity: currentEntity
         });
     }
@@ -209,11 +209,22 @@ function initCompilationsStoreListeners() {
         const data = {
             query: activeItem.length ? activeItem.data('query-' + currentEntity) : {},
             link: activeItem.length ? activeItem.data('link-' + currentEntity) : ('/cars/' + currentEntity + '/'),
-            city: store.city || null,
+            city: store.city ? store.city.join() : '',
             entity: currentEntity
         };
         renderCompilations(data);
     };
+
+    const normalizeCities = (list) => [...new Set((list || []).map(v => String(v).trim()).filter(Boolean))].sort().join(',');
+    const allCitiesCount = new Set($('.top-menu-cities-item').map((_, el) => $(el).data('name')).get()).size || 4;
+    const rawServerCity = String(window.YAPP?.MAIN_FILTER?.CITY || '');
+    const serverCityList = rawServerCity ? rawServerCity.split(',').map(v => v.trim()).filter(Boolean) : [];
+    const normalizedServerCity = serverCityList.length >= allCitiesCount ? '' : normalizeCities(serverCityList);
+    const normalizedClientCity = store.city.length >= allCitiesCount ? '' : normalizeCities(store.city);
+
+    if (normalizedServerCity !== normalizedClientCity) {
+        updateCompilationsFromStore();
+    }
 
     store.addEventListener('entity:changed', updateCompilationsFromStore);
     store.addEventListener('city:changed', updateCompilationsFromStore);
