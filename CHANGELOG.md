@@ -5,6 +5,7 @@
 - **Автоматический сброс кеша сторис и композита главной при изменении акций (`IBLOCK_OFFERS = 13`):**
   - В `local/templates/yugavto.theme.2025/components/bitrix/news.list/main.filter/result_modifier.php`: запись Memcached-кеша сторис (`/main_filter_stories`) обёрнута в `TaggedCache` с регистрацией тега `iblock_id_13` (`YApp::IBLOCK_OFFERS`) при сохранении TTL `3600` секунд.
   - Добавлен обработчик `local/php_interface/classes/Local/Project/Handlers/MainStoriesCacheHandler.php` с подпиской в `local/php_interface/init.php` на события `OnAfterIBlockElementAdd`, `OnAfterIBlockElementUpdate` и `OnAfterIBlockElementDelete`: при изменении элементов инфоблока `13` выполняется очистка ключа `main_filter_stories_cached_v2` в `/main_filter_stories` и точечное удаление композитного кеша главной страницы (`/` и `/index.php`) при активном композите.
+  - В `local/templates/yugavto.theme.2025/components/bitrix/news.list/main.filter/result_modifier.php` добавлена вторичная сортировка сторис `['SORT' => 'ASC', 'ACTIVE_FROM' => 'DESC', 'ID' => 'DESC']`, чтобы при одинаковом значении `SORT` новые акции выводились первыми.
 
 ## [2026-11-25]
 ### Added
