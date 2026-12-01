@@ -71,16 +71,25 @@ window.YAPP.MAIN_FILTER.renderDropdowns = function() {
     }
 };
 
+let mainFilterAbortController = null;
+
 window.YAPP.MAIN_FILTER.getData = function(post) {
+    if (mainFilterAbortController) {
+        mainFilterAbortController.abort();
+    }
+    mainFilterAbortController = new AbortController();
+
     $('.main-filter [role="link"]').html('<a href="/cars/new/" class="d-block b-radius-yaradius15 bg-yayellow bg-h-yadarkyellow py-3 text-center c-yablack c-h-yablack text-decoration-none text-normal">...</a>');
 
     fetch('/api/main-filter/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ query: JSON.stringify(post) })
+        body: new URLSearchParams({ query: JSON.stringify(post) }),
+        signal: mainFilterAbortController.signal
     })
     .then(res => res.json())
     .then(resp => {
+        mainFilterAbortController = null;
         if (post.update.data) window.YAPP.MAIN_FILTER.DATA = resp;
         if (post.update.brands && resp.dropLists?.brands) {
             window.YAPP.MAIN_FILTER.DATA.dropLists.brands = resp.dropLists.brands;
@@ -98,7 +107,10 @@ window.YAPP.MAIN_FILTER.getData = function(post) {
         window.YAPP.MAIN_FILTER.renderDropdowns();
         window.YAPP.MAIN_FILTER.renderLink(resp.totalCount);
     })
-    .catch(() => {});
+    .catch((err) => {
+        if (err && err.name === 'AbortError') return;
+        mainFilterAbortController = null;
+    });
 };
 
 window.YAPP.MAIN_FILTER.renderSelect = function(e) {

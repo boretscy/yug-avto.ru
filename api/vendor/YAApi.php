@@ -1279,13 +1279,29 @@
 
         public static function apiRenderMainCompilations($POST) {
 
-            $type = ($POST['entity'] == 'used') ? '2' : '1';
+            $type = (($POST['entity'] ?? '') == 'used') ? '2' : '1';
             $url = 'https://'.YApp::GO_API_DOMAIN.'/api/v1/cis/random?token=ef6541490c8bb9d481d37020b6a1953e&type='.$type.'&limit=12';
-            if ( $POST['query'] ) $url .= '&'.$POST['query'];
-            if ( $POST['price'] ) $url .= '&price='.$POST['price'];
-            if ( $POST['city'] ) {
-                $cityVal = is_array($POST['city']) ? implode(',', $POST['city']) : $POST['city'];
-                $url .= '&city=' . $cityVal;
+            $rawQuery = trim((string)($POST['query'] ?? ''));
+            if ($rawQuery !== '' && $rawQuery !== '{}' && $rawQuery !== '""') {
+                $url .= '&' . ltrim($rawQuery, '&');
+            }
+            if (!empty($POST['price']) && is_string($POST['price'])) {
+                $url .= '&price=' . urlencode($POST['price']);
+            }
+            if (!empty($POST['city'])) {
+                $cityList = $POST['city'];
+                if (is_string($cityList)) {
+                    $decodedCity = json_decode($cityList, true);
+                    if (is_array($decodedCity)) {
+                        $cityList = $decodedCity;
+                    }
+                }
+                $cityVal = is_array($cityList)
+                    ? implode(',', array_filter(array_map('trim', array_map('strval', $cityList))))
+                    : trim((string)$cityList);
+                if ($cityVal !== '') {
+                    $url .= '&city=' . urlencode($cityVal);
+                }
             }
 
             $res = json_decode( YApp::httpGet($url), true);
@@ -1323,7 +1339,7 @@
             <?php } ?>
             <?php } else { ?>
                 <div 
-                    class="d-none compilations-on-main-data" 
+                    class="d-none main-compilations-data" 
                     data-text="Показать все автомобили"
                     data-range='<?= json_encode($res['ranges']['price']);?>'
                     data-query="<?= htmlspecialchars($POST['query']);?>"
