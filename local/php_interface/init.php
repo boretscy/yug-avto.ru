@@ -50,6 +50,7 @@ if (defined('SITE_ID')) {
 Loader::registerAutoLoadClasses(null, [
     'Local\Project\Handlers\SEO' => '/local/php_interface/classes/Local/Project/Handlers/SEO.php',
     'Local\Project\Handlers\IndexNowHandler' => '/local/php_interface/classes/Local/Project/Handlers/IndexNowHandler.php',
+    'Local\Project\Handlers\MainStoriesCacheHandler' => '/local/php_interface/classes/Local/Project/Handlers/MainStoriesCacheHandler.php',
     'Local\Project\Services\IndexNowService' => '/local/php_interface/classes/Local/Project/Services/IndexNowService.php',
     'Local\Project\Services\LastModified' => '/local/php_interface/classes/Local/Project/Services/LastModified.php',
     'Local\Project\Services\PhoneService' => '/local/php_interface/classes/Local/Project/Services/PhoneService.php',
@@ -78,6 +79,23 @@ EventManager::getInstance()->addEventHandler(
     'iblock',
     'OnAfterIBlockSectionAdd',
     ['\Local\Project\Handlers\IndexNowHandler', 'onAfterIBlockSectionAdd']
+);
+
+// 3. Сброс кеша сторис и композита главной при изменении акций (IBLOCK_OFFERS = 13)
+EventManager::getInstance()->addEventHandler(
+    'iblock',
+    'OnAfterIBlockElementAdd',
+    ['\Local\Project\Handlers\MainStoriesCacheHandler', 'onAfterIBlockElementAdd']
+);
+EventManager::getInstance()->addEventHandler(
+    'iblock',
+    'OnAfterIBlockElementUpdate',
+    ['\Local\Project\Handlers\MainStoriesCacheHandler', 'onAfterIBlockElementUpdate']
+);
+EventManager::getInstance()->addEventHandler(
+    'iblock',
+    'OnAfterIBlockElementDelete',
+    ['\Local\Project\Handlers\MainStoriesCacheHandler', 'onAfterIBlockElementDelete']
 );
 
 // 2. Обработка заголовков Last-Modified через D7 ORM

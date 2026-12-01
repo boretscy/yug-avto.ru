@@ -1,6 +1,7 @@
 <?php
 if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) die();
 
+use Bitrix\Main\Application;
 use Bitrix\Main\Data\Cache;
 
 $cache = Cache::createInstance();
@@ -94,7 +95,11 @@ if ($storiesCache->initCache(3600, $storiesCacheId, $storiesCacheDir)) {
     }
 
     if (!empty($arResult['STORIES'])) {
+        $taggedCache = Application::getInstance()->getTaggedCache();
         $storiesCache->startDataCache();
+        $taggedCache->startTagCache($storiesCacheDir);
+        $taggedCache->registerTag('iblock_id_' . YApp::IBLOCK_OFFERS);
+        $taggedCache->endTagCache();
         $storiesCache->endDataCache($arResult['STORIES']);
     }
 }
