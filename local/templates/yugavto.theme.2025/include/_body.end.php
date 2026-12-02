@@ -21,7 +21,7 @@
             s = document.createElement('script');
         s.type = 'text/javascript';
         s.charset = 'utf-8';
-        s.src = 'https://<?= YApp::GO_API_DOMAIN ?>/API/get/widgets3-script/'+'?token='+t+'&r='+r;
+        s.src = 'https://<?= YApp::GO_API_DOMAIN ?>/api/v1/widgets/script'+'?token='+t+'&r='+r;
         document.body.append(s);
 
         // 4. Talk-Me
