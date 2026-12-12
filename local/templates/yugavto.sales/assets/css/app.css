@@ -1,0 +1,700 @@
+:root {
+    --sales-bg: #F4F5F7;
+    --sales-white: #FFFFFF;
+    --sales-dark: #22252A;
+    --sales-text: #22252A;
+    --sales-muted: #6C757D;
+    --sales-border: #D9DDE3;
+    --sales-yellow: #FDB940;
+    --sales-yellow-hover: #F2A829;
+    --sales-orange: #F26522;
+    --sales-radius-lg: 20px;
+    --sales-radius-md: 16px;
+    --sales-radius-sm: 12px;
+}
+
+body.sales-body {
+    background-color: var(--sales-bg);
+    color: var(--sales-text);
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+}
+
+[v-cloak] {
+    display: none !important;
+}
+
+.sales-section {
+    padding: 28px 0;
+}
+
+.sales-block-title {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    color: var(--sales-dark);
+}
+
+/* Yellow Buttons */
+.sales-btn-yellow {
+    background-color: var(--sales-yellow);
+    border: 1px solid var(--sales-yellow);
+    color: var(--sales-dark);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    border-radius: var(--sales-radius-sm);
+    padding: 10px 22px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    text-transform: uppercase;
+}
+.sales-btn-yellow:hover,
+.sales-btn-yellow:focus {
+    background-color: var(--sales-yellow-hover);
+    border-color: var(--sales-yellow-hover);
+    color: var(--sales-dark);
+}
+.sales-btn-lg {
+    padding: 13px 28px;
+    font-size: 14px;
+}
+
+.sales-btn-credit {
+    background-color: var(--sales-white);
+    border: 1px solid var(--sales-border);
+    color: var(--sales-dark);
+    font-weight: 600;
+    font-size: 13px;
+    border-radius: var(--sales-radius-sm);
+    padding: 10px 16px;
+    text-transform: uppercase;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.sales-btn-credit:hover {
+    background-color: #F4F5F7;
+    border-color: #B8BFC9;
+    color: var(--sales-dark);
+}
+
+.sales-btn-more {
+    background-color: var(--sales-white);
+    border: 1px solid var(--sales-border);
+    color: var(--sales-dark);
+    font-weight: 500;
+    font-size: 14px;
+    border-radius: var(--sales-radius-sm);
+    padding: 11px 36px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.sales-btn-more:hover {
+    background-color: #F4F5F7;
+    border-color: var(--sales-yellow);
+    color: var(--sales-dark);
+}
+
+.sales-btn-outline-light {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 10px;
+    padding: 9px 20px;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+}
+.sales-btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    border-color: #FFFFFF;
+}
+
+/* Header */
+.sales-header {
+    padding: 14px 0;
+    border-bottom: 1px solid #ECEEF2;
+}
+.sales-header__logo-img {
+    height: 30px;
+    width: auto;
+}
+.sales-header__phone {
+    color: var(--sales-dark);
+    font-weight: 600;
+    font-size: 16px;
+}
+.sales-header__phone:hover {
+    color: var(--sales-yellow-hover);
+}
+.sales-header__phone-mob {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: var(--sales-yellow);
+}
+
+/* Banner */
+.sales-banner {
+    position: relative;
+    min-height: 440px;
+    display: flex;
+    align-items: stretch;
+    background-color: #02122A;
+    color: #FFFFFF;
+    overflow: hidden;
+}
+.sales-banner__bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+.sales-banner__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 38px;
+    padding-bottom: 36px;
+    z-index: 2;
+}
+.sales-banner__title {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 12px;
+    letter-spacing: 0.01em;
+}
+.sales-banner__subtitle {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.12;
+}
+.sales-banner__note {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #8FCBFF;
+}
+.sales-banner__plate img {
+    max-height: 52px;
+    width: auto;
+}
+
+/* CiS Switcher & Brands */
+.sales-type-switch {
+    display: inline-flex;
+    background: var(--sales-white);
+    border-radius: var(--sales-radius-sm);
+    padding: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+.sales-type-switch__btn {
+    border: none;
+    background: transparent;
+    color: var(--sales-dark);
+    font-weight: 600;
+    font-size: 13px;
+    padding: 9px 20px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+.sales-type-switch__btn:hover:not(.is-active) {
+    background-color: #F2F4F7;
+}
+.sales-type-switch__btn.is-active {
+    background-color: var(--sales-yellow);
+    cursor: default;
+}
+
+.sales-brands-box,
+.sales-catalog-box,
+.sales-dealerships-box {
+    background: var(--sales-white);
+    border-radius: var(--sales-radius-lg);
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+}
+
+.sales-brands-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px 24px;
+}
+.sales-brand-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--sales-dark);
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+.sales-brand-item:hover,
+.sales-brand-item.is-active {
+    background-color: #FFF6E3;
+}
+.sales-brand-item.is-active {
+    font-weight: 700;
+}
+.sales-brand-count {
+    background-color: #F0F2F5;
+    color: var(--sales-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+.sales-brand-item.is-active .sales-brand-count {
+    background-color: var(--sales-yellow);
+    color: var(--sales-dark);
+}
+
+/* Filter Bar */
+.sales-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+.sales-select {
+    height: 48px;
+    border-radius: var(--sales-radius-sm);
+    border: 1px solid var(--sales-border);
+    font-size: 14px;
+    color: var(--sales-dark);
+    background-color: var(--sales-white);
+    padding: 0 32px 0 14px;
+}
+.sales-select:focus {
+    border-color: var(--sales-yellow);
+    box-shadow: 0 0 0 2px rgba(253, 185, 64, 0.2);
+}
+
+/* Multi-range price */
+.sales-price-range {
+    border: 1px solid var(--sales-border);
+    border-radius: var(--sales-radius-sm);
+    padding: 6px 12px 10px;
+    height: 48px;
+    position: relative;
+    background: var(--sales-white);
+}
+.sales-price-range__labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--sales-muted);
+    line-height: 1;
+}
+.sales-price-range__values {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sales-dark);
+    margin-top: 2px;
+}
+.sales-price-range__sliders {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -5px;
+    height: 12px;
+}
+.sales-price-range__sliders input[type="range"] {
+    position: absolute;
+    width: 100%;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    height: 4px;
+    margin: 0;
+}
+.sales-price-range__sliders input[type="range"]::-webkit-slider-thumb {
+    pointer-events: auto;
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--sales-white);
+    border: 2px solid var(--sales-yellow);
+    cursor: pointer;
+}
+
+/* Sort Row */
+.sales-sort-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--sales-muted);
+}
+.sales-sort-select {
+    border: none;
+    background: transparent;
+    color: var(--sales-dark);
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    padding-right: 4px;
+}
+.sales-sort-select:focus {
+    outline: none;
+}
+
+/* Vehicle Card */
+.sales-car-card {
+    background: var(--sales-white);
+    border: 1px solid #ECEEF2;
+    border-radius: var(--sales-radius-md);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.sales-car-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+}
+.sales-car-card__img-wrap {
+    position: relative;
+    border-radius: var(--sales-radius-sm);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: #F4F5F7;
+    margin-bottom: 12px;
+}
+.sales-car-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.sales-car-card__badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--sales-orange);
+    color: #FFFFFF;
+    padding: 5px 12px 6px 10px;
+    border-bottom-right-radius: 14px;
+    line-height: 1.1;
+}
+.sales-car-card__badge-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    opacity: 0.92;
+}
+.sales-car-card__badge-val {
+    font-size: 14px;
+    font-weight: 700;
+}
+.sales-car-card__title {
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.25;
+    margin-bottom: 8px;
+    color: var(--sales-dark);
+}
+.sales-car-card__specs {
+    font-size: 12px;
+    color: var(--sales-muted);
+    line-height: 1.45;
+    margin-bottom: 12px;
+}
+.sales-car-card__spec-dot {
+    color: var(--sales-yellow);
+    margin: 0 4px;
+}
+.sales-car-card__prices {
+    margin-top: auto;
+    margin-bottom: 12px;
+}
+.sales-car-card__old-price {
+    font-size: 13px;
+    color: var(--sales-muted);
+    text-decoration: line-through;
+}
+.sales-car-card__price {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--sales-dark);
+}
+.sales-car-card__price span {
+    font-size: 14px;
+    font-weight: 500;
+}
+.sales-car-card__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Advantages */
+.sales-adv-card {
+    background: var(--sales-white);
+    border-radius: var(--sales-radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+}
+.sales-adv-card--row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+}
+.sales-adv-card__icon-wrap {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.sales-adv-card__icon {
+    max-width: 100%;
+    max-height: 100%;
+    transition: transform 0.3s ease;
+}
+.sales-adv-card:hover .sales-adv-card__icon {
+    transform: scale(1.12);
+}
+.sales-adv-card__title {
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.25;
+    margin-bottom: 6px;
+}
+.sales-adv-card__text {
+    font-size: 14px;
+    color: var(--sales-muted);
+    line-height: 1.4;
+}
+
+/* Inline Form */
+.sales-inline-form {
+    border-radius: var(--sales-radius-lg);
+    min-height: 290px;
+    background-color: #02122A;
+    color: #FFFFFF;
+}
+.sales-inline-form__bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+}
+.sales-inline-form__inner {
+    padding: 36px 32px;
+    z-index: 2;
+}
+.sales-inline-form__title {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+/* Form Inputs & Consent */
+.sales-input {
+    height: 48px;
+    border-radius: var(--sales-radius-sm);
+    border: 1px solid var(--sales-border);
+    padding: 0 16px;
+    font-size: 14px;
+}
+.sales-input.is-invalid {
+    border-color: #DC3545;
+}
+.sales-consent {
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--sales-muted);
+}
+.sales-consent--light {
+    color: rgba(255, 255, 255, 0.8);
+}
+.sales-consent a {
+    color: inherit;
+    text-decoration: underline;
+}
+.sales-consent__checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--sales-yellow);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* Dealerships */
+.sales-dealership-map {
+    width: 100%;
+    height: 360px;
+    border-radius: var(--sales-radius-md);
+    overflow: hidden;
+    background: #EAECEF;
+}
+.sales-dealership-info__name {
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+.sales-dealership-info__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+.sales-dealership-info__phone {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--sales-dark);
+    text-decoration: none;
+}
+.sales-dealership-info__route {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sales-muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    margin: 8px 0 16px;
+}
+.sales-dealership-info__route:hover {
+    color: var(--sales-dark);
+}
+
+/* Footer */
+.sales-footer {
+    background-color: var(--sales-dark);
+    color: rgba(255, 255, 255, 0.65);
+    padding: 36px 0 42px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.sales-footer__logo-img {
+    height: 28px;
+    filter: brightness(0) invert(1);
+}
+.sales-footer__policy-link {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+}
+.sales-footer__policy-link:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+/* Modals */
+.sales-modal {
+    max-width: 460px;
+    border-radius: var(--sales-radius-lg);
+    padding: 36px 32px;
+}
+.sales-modal__title {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    color: var(--sales-dark);
+}
+.sales-modal__car-name {
+    font-size: 15px;
+    color: var(--sales-muted);
+    margin-bottom: 18px;
+}
+.sales-form-status {
+    padding: 16px;
+    border-radius: var(--sales-radius-sm);
+    background: #F4F5F7;
+}
+.sales-form-status--dark {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+}
+.sales-form-status__title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.sales-form-status__text {
+    font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+    .sales-brands-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .sales-filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .sales-section {
+        padding: 18px 0;
+    }
+    .sales-block-title {
+        font-size: 24px;
+    }
+    .sales-banner {
+        min-height: 480px;
+    }
+    .sales-banner__title {
+        font-size: 36px;
+        text-align: center;
+    }
+    .sales-banner__subtitle {
+        font-size: 26px;
+        text-align: center;
+    }
+    .sales-banner__note {
+        font-size: 16px;
+        text-align: center;
+    }
+    .sales-banner__cta {
+        width: 100%;
+    }
+    .sales-brands-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .sales-filter-grid {
+        grid-template-columns: 1fr;
+    }
+    .sales-brands-box,
+    .sales-catalog-box,
+    .sales-dealerships-box {
+        padding: 16px;
+    }
+    .sales-adv-card--tall {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+    }
+    .sales-inline-form__inner {
+        padding: 200px 18px 24px;
+    }
+    .sales-inline-form__title {
+        font-size: 22px;
+    }
+    .sales-dealership-map {
+        height: 280px;
+    }
+}

@@ -1,3 +1,16 @@
+## [2026-12-12]
+### Added
+- **Лендинг распродаж Sales2026 (`/sales/`, шаблон `local/templates/yugavto.sales/`):**
+  - Сверстаны статичные блоки (`Header`, `Banner`, `Advantages`, `Form`, `Footer` с дисклеймером главной холдинга, 4 модалки `Remodal`: `callback`, `fix`, `fix-car`, `credit-car`), подключены Яндекс.Метрика (`6251896`) и Calltouch (`78d47ede`).
+  - Реализовано Vue 3 ESM приложение (`sales-store.js`, `sales-cis.js`, `sales-dealerships.js`, `sales-app.js`) с 2 точками монтирования, общим реактивным состоянием, двусторонней синхронизацией `CiS ↔ Dealerships`, ленивыми Яндекс.Картами 2.1, `sort=random&seed`, `no_cta=1`, `perPage=12` (с конфигом под возврат `3/12`).
+  - Добавлен единый AJAX-обработчик форм `/sales/api/send.php` и клиентский скрипт `sales-forms.js` с целями `Land_Sales2026_*` и Calltouch `20621`.
+### Changed
+- **Прокси Go API (`api/index.php`):** добавлена серверная подстановка токена для `/api/v1/cis/*`.
+
+## [2026-12-11]
+### Added
+- **Заготовка лендинга «Распродажа 2026»:** перенесены на DEV (`htest.yug-avto.ru`) шаблон `local/templates/yugavto.sales/` и раздел `sales/` для дальнейшей верстки.
+
 ## [2026-12-02]
 ### Changed
 - Переключение подключения виджетов v3 в  на Go API ().
