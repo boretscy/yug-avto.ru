@@ -66,7 +66,9 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
 
                     <div class="sales-header__actions d-flex align-items-center gap-3">
                         <a href="tel:+78612030460" class="sales-header__phone d-none d-md-inline-flex align-items-center text-decoration-none">
-                            <img src="<?= $tplPath; ?>/assets/images/sales/icon-header-phone-pc.svg" alt="" class="me-2">
+                            <span class="sales-header__phone-icon me-2">
+                                <img src="<?= $tplPath; ?>/assets/images/sales/icon-header-phone-pc.svg" alt="">
+                            </span>
                             <span>+7 (861) 203 04 60</span>
                         </a>
                         <a href="#callback" data-remodal-target="callback" class="btn sales-btn-yellow d-none d-md-inline-flex align-items-center justify-content-center">

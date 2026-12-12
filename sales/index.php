@@ -19,23 +19,24 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
         <div class="container position-relative sales-banner__content">
             <div class="row align-items-start">
                 <div class="col-12 col-md-7">
-                    <h1 class="sales-banner__title">РАСПРОДАЖА</h1>
-                    <div class="sales-banner__subtitle">НИЖЕ НУЛЯ<br>В ЮГ-АВТО!</div>
+                    <div class="sales-banner__heading">
+                        <h1 class="sales-banner__title">РАСПРОДАЖА</h1>
+                        <div class="sales-banner__subtitle"><span class="d-block">НИЖЕ НУЛЯ</span><span class="sales-banner__subtitle-indent">В ЮГ-АВТО!</span></div>
+                    </div>
                 </div>
                 <div class="col-12 col-md-5 text-md-end mt-2 mt-md-0">
-                    <div class="sales-banner__note">ТОЛЬКО 3 ДНЯ<br>ЦЕНЫ В МИНУСЕ</div>
+                    <div class="sales-banner__note">ТОЛЬКО 3 ДНЯ<br><span class="sales-banner__note-indent">ЦЕНЫ В МИНУСЕ</span></div>
                 </div>
             </div>
 
-            <div class="sales-banner__bottom mt-auto">
-                <div class="sales-banner__plate mb-3">
-                    <img src="<?= $tplPath; ?>/assets/images/sales/plate.png" alt="18, 19, 20 ДЕКАБРЯ" class="img-fluid">
-                </div>
-                <div>
-                    <a href="#fix" data-remodal-target="fix" class="btn sales-btn-yellow sales-btn-lg sales-banner__cta">
-                        ЗАФИКСИРОВАТЬ УСЛОВИЯ
-                    </a>
-                </div>
+            <div class="sales-banner__plate">
+                <img src="<?= $tplPath; ?>/assets/images/sales/plate.png" alt="18, 19, 20 ДЕКАБРЯ" class="img-fluid">
+            </div>
+
+            <div class="sales-banner__bottom">
+                <a href="#fix" data-remodal-target="fix" class="btn sales-btn-yellow sales-btn-lg sales-banner__cta">
+                    ЗАФИКСИРОВАТЬ УСЛОВИЯ
+                </a>
             </div>
         </div>
     </section>
@@ -116,7 +117,7 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
                                     <input type="text" name="NAME" class="form-control sales-input" placeholder="Имя*" required>
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <input type="tel" name="PHONE" class="form-control sales-input js-phone-mask" placeholder="Телефон*" required>
+                                    <input type="tel" name="PHONE" class="form-control sales-input js-phone-mask" data-phone-pattern="+7 ___ ___ __ __" placeholder="Телефон*" required>
                                 </div>
                             </div>
                             <div class="mb-3">

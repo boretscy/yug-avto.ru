@@ -99,7 +99,7 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
                     <input type="text" name="NAME" class="form-control sales-input" placeholder="Имя*" required>
                 </div>
                 <div class="mb-3">
-                    <input type="tel" name="PHONE" class="form-control sales-input js-phone-mask" placeholder="Телефон*" required>
+                    <input type="tel" name="PHONE" class="form-control sales-input js-phone-mask" data-phone-pattern="+7 ___ ___ __ __" placeholder="Телефон*" required>
                 </div>
                 <div class="mb-4">
                     <label class="sales-consent d-flex align-items-start gap-2">

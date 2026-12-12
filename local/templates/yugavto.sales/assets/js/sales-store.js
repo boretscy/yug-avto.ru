@@ -98,7 +98,7 @@ export async function loadFilterData() {
                 .map((d) => Number(d.code));
         }
 
-        const priceRange = (data && data.price) || (dropLists && dropLists.price);
+        const priceRange = (data && data.ranges && data.ranges.price) || (data && data.price) || (dropLists && dropLists.price);
         if (priceRange && priceRange.min !== undefined && priceRange.max !== undefined) {
             const minVal = Math.floor(Number(priceRange.min) || 0);
             const maxVal = Math.ceil(Number(priceRange.max) || 0);
