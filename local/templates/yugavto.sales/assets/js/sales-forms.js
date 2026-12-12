@@ -3,7 +3,7 @@
 
     function initPhoneMasks() {
         if (window.jQuery && typeof window.jQuery.fn.mask === 'function') {
-            window.jQuery('.js-phone-mask').mask('+7 (999) 999-99-99');
+            window.jQuery('.js-phone-mask').mask('+7 999 999 99 99');
         }
     }
 

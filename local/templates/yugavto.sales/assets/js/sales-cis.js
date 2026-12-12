@@ -8,8 +8,10 @@ import {
     formatPrice,
     pluralVehicles,
 } from './sales-store.js';
+import { SalesDropdown } from './sales-dropdown.js';
 
 export const SalesCisApp = {
+    components: { SalesDropdown },
     setup() {
         const showAllBrandsModal = ref(false);
         let priceTimer = null;
@@ -23,6 +25,21 @@ export const SalesCisApp = {
         const visibleBrands = computed(() => salesStore.brands.slice(0, 14));
         const hasMoreBrands = computed(() => salesStore.brands.length > 14);
         const hasMoreVehicles = computed(() => salesStore.vehicles.length < salesStore.total);
+
+        const typeOptions = [
+            { value: 'new', label: 'Новые автомобили' },
+            { value: 'used', label: 'Автомобили с пробегом' },
+        ];
+
+        const brandOptions = computed(() => [
+            { value: '', label: 'Марка (Все)' },
+            ...salesStore.brands.map((b) => ({ value: b.code, label: b.name })),
+        ]);
+
+        const modelOptions = computed(() => [
+            { value: '', label: 'Модель (Все)' },
+            ...salesStore.models.map((m) => ({ value: m.code, label: m.name })),
+        ]);
 
         const sortOptions = computed(() => {
             const list = [
@@ -41,6 +58,22 @@ export const SalesCisApp = {
                 );
             }
             return list;
+        });
+
+        const perPageOptions = computed(() =>
+            SALES_CONFIG.perPageOptions.map((n) => ({ value: n, label: `Показывать по ${n}` }))
+        );
+
+        const priceTrackStyle = computed(() => {
+            const min = salesStore.priceMinBound || 0;
+            const max = salesStore.priceMaxBound || 1;
+            const span = Math.max(1, max - min);
+            const left = Math.max(0, Math.min(100, ((salesStore.priceFrom - min) / span) * 100));
+            const right = Math.max(0, Math.min(100, ((salesStore.priceTo - min) / span) * 100));
+            return {
+                left: `${left}%`,
+                width: `${Math.max(0, right - left)}%`,
+            };
         });
 
         async function switchType(newType) {
@@ -106,7 +139,8 @@ export const SalesCisApp = {
             await loadVehicles(false);
         }
 
-        async function onPerPageChange() {
+        async function onPerPageChange(val) {
+            salesStore.perPage = Number(val) || SALES_CONFIG.defaultPerPage;
             await loadVehicles(false);
         }
 
@@ -144,7 +178,7 @@ export const SalesCisApp = {
             const parts = [];
             if (car.year) parts.push(String(car.year));
             if (salesStore.type === 'used' && car.mileage) {
-                parts.push(formatPrice(car.mileage) + ' км');
+                parts.push(formatPrice(car.mileage) + '\u00A0км');
             }
             if (car.body && car.body.name) parts.push(car.body.name);
             else if (typeof car.body === 'string' && car.body) parts.push(car.body);
@@ -156,8 +190,8 @@ export const SalesCisApp = {
             else if (typeof car.drive === 'string' && car.drive) parts.push(car.drive);
 
             const engParts = [];
-            if (car.volume) engParts.push((Number(car.volume) / 1000).toFixed(1).replace('.', ',') + ' л');
-            if (car.power) engParts.push(car.power + ' л.с.');
+            if (car.volume) engParts.push((Number(car.volume) / 1000).toFixed(1).replace('.', ',') + '\u00A0л');
+            if (car.power) engParts.push(car.power + '\u00A0л.с.');
             if (engParts.length) parts.push(engParts.join(' / '));
 
             return parts;
@@ -183,7 +217,12 @@ export const SalesCisApp = {
             visibleBrands,
             hasMoreBrands,
             hasMoreVehicles,
+            typeOptions,
+            brandOptions,
+            modelOptions,
             sortOptions,
+            perPageOptions,
+            priceTrackStyle,
             switchType,
             onCityChange,
             selectBrand,
@@ -205,11 +244,11 @@ export const SalesCisApp = {
     template: `
     <div class="container">
         <!-- Title + New/Used switch -->
-        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-3">
-            <h2 class="sales-block-title">Распродажа более {{ roundedTotal }} автомобилей</h2>
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4">
+            <h2 class="sales-cis-title">Распродажа более {{ roundedTotal }} автомобилей</h2>
             <div class="sales-type-switch">
-                <button type="button" class="sales-type-switch__btn" :class="{ 'is-active': store.type === 'new' }" @click="switchType('new')">НОВЫЕ</button>
-                <button type="button" class="sales-type-switch__btn" :class="{ 'is-active': store.type === 'used' }" @click="switchType('used')">С ПРОБЕГОМ</button>
+                <button type="button" class="sales-type-switch__btn sales-type-switch__btn--left" :class="{ 'is-active': store.type === 'new' }" @click="switchType('new')">НОВЫЕ</button>
+                <button type="button" class="sales-type-switch__btn sales-type-switch__btn--right" :class="{ 'is-active': store.type === 'used' }" @click="switchType('used')">С ПРОБЕГОМ</button>
             </div>
         </div>
 
@@ -229,28 +268,42 @@ export const SalesCisApp = {
 
         <!-- Catalog Box -->
         <div class="sales-catalog-box">
-            <h3 class="h4 fw-bold mb-3">Выберите автомобиль по акции</h3>
+            <h3 class="sales-catalog-title mb-3">Выберите автомобиль по акции</h3>
 
             <!-- Filters -->
             <div class="sales-filter-grid mb-3">
-                <select class="form-select sales-select" v-model="store.city" @change="onCityChange">
-                    <option v-for="c in config.vitrineCities" :key="c.value" :value="c.value">{{ c.label }}</option>
-                </select>
+                <SalesDropdown
+                    v-model="store.city"
+                    :options="config.vitrineCities"
+                    placeholder="Все города"
+                    title="Город"
+                    @change="onCityChange"
+                />
 
-                <select class="form-select sales-select" :value="store.type" @change="switchType($event.target.value)">
-                    <option value="new">Новые автомобили</option>
-                    <option value="used">Автомобили с пробегом</option>
-                </select>
+                <SalesDropdown
+                    :model-value="store.type"
+                    :options="typeOptions"
+                    placeholder="Новые автомобили"
+                    title="Тип автомобиля"
+                    @change="switchType"
+                />
 
-                <select class="form-select sales-select" v-model="store.brand" @change="onBrandSelectChange">
-                    <option value="">Марка (Все)</option>
-                    <option v-for="b in store.brands" :key="b.code" :value="b.code">{{ b.name }}</option>
-                </select>
+                <SalesDropdown
+                    v-model="store.brand"
+                    :options="brandOptions"
+                    placeholder="Марка (Все)"
+                    title="Марка"
+                    @change="onBrandSelectChange"
+                />
 
-                <select class="form-select sales-select" v-model="store.model" @change="onModelChange" :disabled="!store.models.length">
-                    <option value="">Модель (Все)</option>
-                    <option v-for="m in store.models" :key="m.code" :value="m.code">{{ m.name }}</option>
-                </select>
+                <SalesDropdown
+                    v-model="store.model"
+                    :options="modelOptions"
+                    placeholder="Модель (Все)"
+                    title="Модель"
+                    :disabled="!store.models.length"
+                    @change="onModelChange"
+                />
 
                 <div class="sales-price-range">
                     <div class="sales-price-range__labels">
@@ -261,7 +314,9 @@ export const SalesCisApp = {
                         <span>{{ formatPrice(store.priceFrom) }}</span>
                         <span>{{ formatPrice(store.priceTo) }}</span>
                     </div>
-                    <div class="sales-price-range__sliders">
+                    <div class="sales-price-range__track-wrap">
+                        <div class="sales-price-range__track"></div>
+                        <div class="sales-price-range__track-active" :style="priceTrackStyle"></div>
                         <input type="range" :min="store.priceMinBound" :max="store.priceMaxBound" step="10000" v-model.number="store.priceFrom" @input="onPriceInput">
                         <input type="range" :min="store.priceMinBound" :max="store.priceMaxBound" step="10000" v-model.number="store.priceTo" @input="onPriceInput">
                     </div>
@@ -270,20 +325,22 @@ export const SalesCisApp = {
 
             <!-- Sort Row -->
             <div class="sales-sort-row mb-3">
-                <div>{{ pluralVehicles(store.total) }}</div>
+                <div class="sales-sort-count">{{ pluralVehicles(store.total) }}</div>
                 <div class="d-flex align-items-center gap-3 flex-wrap">
-                    <label class="d-inline-flex align-items-center gap-1 mb-0">
-                        <span>⇅</span>
-                        <select class="sales-sort-select" v-model="store.sort" @change="onSortChange">
-                            <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-                        </select>
-                    </label>
-                    <label class="d-inline-flex align-items-center gap-1 mb-0">
-                        <span>⊞</span>
-                        <select class="sales-sort-select" v-model.number="store.perPage" @change="onPerPageChange">
-                            <option v-for="n in config.perPageOptions" :key="n" :value="n">Показывать по {{ n }}</option>
-                        </select>
-                    </label>
+                    <SalesDropdown
+                        v-model="store.sort"
+                        :options="sortOptions"
+                        variant="sort"
+                        icon="/local/templates/yugavto.sales/assets/images/sales/icon-cis-sort.svg"
+                        @change="onSortChange"
+                    />
+                    <SalesDropdown
+                        :model-value="store.perPage"
+                        :options="perPageOptions"
+                        variant="sort"
+                        icon="/local/templates/yugavto.sales/assets/images/sales/icon-cis-perpage.svg"
+                        @change="onPerPageChange"
+                    />
                 </div>
             </div>
 
@@ -314,7 +371,7 @@ export const SalesCisApp = {
                         <div class="sales-car-card__specs">
                             <template v-for="(sp, idx) in getCarSpecs(car)" :key="idx">
                                 <span v-if="idx > 0" class="sales-car-card__spec-dot">•</span>
-                                <span>{{ sp }}</span>
+                                <span class="sales-car-card__spec-item">{{ sp }}</span>
                             </template>
                         </div>
 
@@ -343,12 +400,12 @@ export const SalesCisApp = {
             </div>
         </div>
 
-        <!-- All Brands Modal (Vue overlay) -->
-        <div v-if="showAllBrandsModal" class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="background: rgba(0,0,0,0.55); z-index: 1050;" @click.self="showAllBrandsModal = false">
-            <div class="bg-white rounded-4 p-4 w-100" style="max-width: 820px; max-height: 85vh; overflow-y: auto;">
+        <!-- All Brands Modal -->
+        <div v-if="showAllBrandsModal" class="sales-brands-overlay" @click.self="showAllBrandsModal = false">
+            <div class="sales-brands-modal">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h4 class="fw-bold m-0">Все марки ({{ store.type === 'new' ? 'Новые' : 'С пробегом' }})</h4>
-                    <button type="button" class="btn-close" aria-label="Закрыть" @click="showAllBrandsModal = false"></button>
+                    <button type="button" class="sales-modal-x" aria-label="Закрыть" @click="showAllBrandsModal = false">×</button>
                 </div>
                 <div class="sales-brands-grid">
                     <a href="#" v-for="b in store.brands" :key="b.code" class="sales-brand-item" :class="{ 'is-active': store.brand === b.code }" @click.prevent="selectBrand(b.code)">

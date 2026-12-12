@@ -42,6 +42,7 @@ export const salesStore = reactive({
     allTotal: 0,
     brands: [],
     models: [],
+    activeDealershipCodes: [], // Актуальные коды ДЦ из /filter (где реально есть авто)
 
     // Состояние блока Dealerships (Краснодар и Яблоновский раздельно)
     dealerships: [],
@@ -89,6 +90,12 @@ export async function loadFilterData() {
             salesStore.models = dropLists.models;
         } else {
             salesStore.models = [];
+        }
+
+        if (dropLists && Array.isArray(dropLists.dealerships)) {
+            salesStore.activeDealershipCodes = dropLists.dealerships
+                .filter((d) => Number(d.vehicles || 0) > 0)
+                .map((d) => Number(d.code));
         }
 
         const priceRange = (data && data.price) || (dropLists && dropLists.price);
@@ -153,9 +160,10 @@ export async function loadVehicles(append = false) {
         } else {
             salesStore.vehicles = items;
         }
-        salesStore.total = Number(data.total) || 0;
-        if (!salesStore.city && !salesStore.brand && !salesStore.model && salesStore.allTotal === 0) {
-            salesStore.allTotal = salesStore.total;
+        const totalNum = Number(data.totalCount ?? data.total ?? (data.meta && data.meta.count) ?? 0);
+        salesStore.total = totalNum;
+        if (!salesStore.city && !salesStore.brand && !salesStore.model && totalNum > 0) {
+            salesStore.allTotal = totalNum;
         }
     } catch (e) {
         console.error('loadVehicles error:', e);
@@ -173,8 +181,6 @@ export function syncVitrineToDealerships() {
     } else if (salesStore.city !== 'Краснодар') {
         salesStore.dsCity = salesStore.city;
     } else {
-        // Если в витрине выбран Краснодар (объединяющий Краснодар+Яблоновский),
-        // сбрасываем dsCity только если текущий не относится к паре
         if (salesStore.dsCity !== 'Краснодар' && salesStore.dsCity !== 'Яблоновский') {
             salesStore.dsCity = 'Краснодар';
         }

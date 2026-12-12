@@ -123,11 +123,11 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
                                 <label class="sales-consent sales-consent--light d-flex align-items-start gap-2">
                                     <input type="checkbox" name="CONSENT" class="sales-consent__checkbox" checked required>
                                     <span class="sales-consent__text">
-                                        Даю согласие на обработку своих <a href="https://yug-avto.ru/about/personal-data-policy/" target="_blank" rel="noopener noreferrer">персональных данных</a> и соглашаюсь с <a href="https://yug-avto.ru/about/personal-data-policy/" target="_blank" rel="noopener noreferrer">политикой обработки персональных данных</a>
+                                        Нажимая кнопку, я подтверждаю свое ознакомление с <a href="/about/personal-data-policy/" target="_blank" rel="nofollow">политикой обработки персональных данных</a> и даю согласие на их обработку
                                     </span>
                                 </label>
                             </div>
-                            <button type="submit" class="btn sales-btn-yellow sales-btn-lg w-100 w-md-auto">ЖДУ ЗВОНКА</button>
+                            <button type="submit" class="btn sales-btn-yellow sales-inline-form__btn">ЖДУ ЗВОНКА</button>
                         </form>
 
                         <div class="sales-form-status sales-form-status--success sales-form-status--dark d-none" data-role="form-success">

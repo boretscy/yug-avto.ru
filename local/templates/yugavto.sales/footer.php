@@ -105,7 +105,7 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
                     <label class="sales-consent d-flex align-items-start gap-2">
                         <input type="checkbox" name="CONSENT" class="sales-consent__checkbox" checked required>
                         <span class="sales-consent__text">
-                            Даю согласие на обработку своих <a href="https://yug-avto.ru/about/personal-data-policy/" target="_blank" rel="noopener noreferrer">персональных данных</a> и соглашаюсь с <a href="https://yug-avto.ru/about/personal-data-policy/" target="_blank" rel="noopener noreferrer">политикой обработки персональных данных</a>
+                            Нажимая кнопку, я подтверждаю свое ознакомление с <a href="/about/personal-data-policy/" target="_blank" rel="nofollow">политикой обработки персональных данных</a> и даю согласие на их обработку
                         </span>
                     </label>
                 </div>

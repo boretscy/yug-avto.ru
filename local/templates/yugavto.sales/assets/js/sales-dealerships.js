@@ -4,6 +4,7 @@ import {
     salesStore,
     applyDealershipFilterToVitrine,
 } from './sales-store.js';
+import { SalesDropdown } from './sales-dropdown.js';
 
 let ymapsPromise = null;
 function loadYmapsScript() {
@@ -22,16 +23,25 @@ function loadYmapsScript() {
 }
 
 export const SalesDealershipsApp = {
+    components: { SalesDropdown },
     setup() {
         const mapEl = ref(null);
         let ymap = null;
         let placemarksCollection = null;
 
-        const validDealerships = computed(() =>
-            salesStore.dealerships.filter((d) => d.coords_lat && d.coords_lon)
-        );
+        // Только актуальные ДЦ, в которых реально есть авто в текущей витрине
+        const validDealerships = computed(() => {
+            const activeCodes = new Set(salesStore.activeDealershipCodes || []);
+            const activeBrands = new Set((salesStore.brands || []).map((b) => b.code));
+            return salesStore.dealerships.filter((d) => {
+                if (!d.coords_lat || !d.coords_lon) return false;
+                if (activeCodes.size > 0 && !activeCodes.has(Number(d.code))) return false;
+                if (activeBrands.size > 0 && d.brand_code && !activeBrands.has(d.brand_code)) return false;
+                return true;
+            });
+        });
 
-        const availableBrands = computed(() => {
+        const brandOptions = computed(() => {
             const map = new Map();
             validDealerships.value.forEach((d) => {
                 if (salesStore.dsCity && d.city !== salesStore.dsCity) return;
@@ -39,18 +49,22 @@ export const SalesDealershipsApp = {
                     map.set(d.brand_code, d.brand_name || d.brand_code);
                 }
             });
-            return Array.from(map.entries())
-                .map(([code, name]) => ({ code, name }))
-                .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+            const list = Array.from(map.entries())
+                .map(([value, label]) => ({ value, label }))
+                .sort((a, b) => a.label.localeCompare(b.label, 'ru'));
+            return [{ value: '', label: 'Марка (Все)' }, ...list];
         });
 
-        const availableCities = computed(() => {
+        const cityOptions = computed(() => {
             const set = new Set();
             validDealerships.value.forEach((d) => {
                 if (salesStore.dsBrand && d.brand_code !== salesStore.dsBrand) return;
                 if (d.city) set.add(d.city);
             });
-            return Array.from(set).sort((a, b) => a.localeCompare(b, 'ru'));
+            const list = Array.from(set)
+                .sort((a, b) => a.localeCompare(b, 'ru'))
+                .map((c) => ({ value: c, label: c }));
+            return [{ value: '', label: 'Город (Все)' }, ...list];
         });
 
         const selectedDealership = computed(() => {
@@ -63,16 +77,18 @@ export const SalesDealershipsApp = {
         });
 
         function autoSelectSingles() {
-            if (salesStore.dsCity && !salesStore.dsBrand && availableBrands.value.length === 1) {
-                salesStore.dsBrand = availableBrands.value[0].code;
+            const brands = brandOptions.value.filter((o) => o.value !== '');
+            const cities = cityOptions.value.filter((o) => o.value !== '');
+            if (salesStore.dsCity && !salesStore.dsBrand && brands.length === 1) {
+                salesStore.dsBrand = brands[0].value;
             }
-            if (salesStore.dsBrand && !salesStore.dsCity && availableCities.value.length === 1) {
-                salesStore.dsCity = availableCities.value[0];
+            if (salesStore.dsBrand && !salesStore.dsCity && cities.length === 1) {
+                salesStore.dsCity = cities[0].value;
             }
         }
 
         async function onBrandChange() {
-            if (salesStore.dsCity && !availableCities.value.includes(salesStore.dsCity)) {
+            if (salesStore.dsCity && !cityOptions.value.some((c) => c.value === salesStore.dsCity)) {
                 salesStore.dsCity = '';
             }
             autoSelectSingles();
@@ -81,7 +97,7 @@ export const SalesDealershipsApp = {
         }
 
         async function onCityChange() {
-            if (salesStore.dsBrand && !availableBrands.value.some((b) => b.code === salesStore.dsBrand)) {
+            if (salesStore.dsBrand && !brandOptions.value.some((b) => b.value === salesStore.dsBrand)) {
                 salesStore.dsBrand = '';
             }
             autoSelectSingles();
@@ -108,8 +124,7 @@ export const SalesDealershipsApp = {
                 const pm = new window.ymaps.Placemark(
                     [lat, lon],
                     {
-                        balloonContentHeader: d.name,
-                        balloonContentBody: `${d.address}<br>${d.phone}<br>${d.work_time}`,
+                        balloonContentBody: `<div class="sales-map-balloon"><div class="sales-map-balloon__title">${d.name}</div><div>${d.address}</div><div>${formatPhone(d.phone)}</div><div>${d.work_time}</div></div>`,
                     },
                     {
                         iconLayout: 'default#image',
@@ -167,7 +182,7 @@ export const SalesDealershipsApp = {
         }
 
         watch(
-            () => [salesStore.dealershipsLoaded, salesStore.dsBrand, salesStore.dsCity],
+            () => [salesStore.dealershipsLoaded, salesStore.activeDealershipCodes.length, salesStore.dsBrand, salesStore.dsCity],
             () => {
                 autoSelectSingles();
                 renderMap();
@@ -194,8 +209,8 @@ export const SalesDealershipsApp = {
         return {
             store: salesStore,
             mapEl,
-            availableBrands,
-            availableCities,
+            brandOptions,
+            cityOptions,
             selectedDealership,
             onBrandChange,
             onCityChange,
@@ -211,16 +226,22 @@ export const SalesDealershipsApp = {
                 <div class="col-12 col-lg-5">
                     <div class="row g-2 mb-4">
                         <div class="col-12 col-sm-6">
-                            <select class="form-select sales-select" v-model="store.dsBrand" @change="onBrandChange">
-                                <option value="">Марка (Все)</option>
-                                <option v-for="b in availableBrands" :key="b.code" :value="b.code">{{ b.name }}</option>
-                            </select>
+                            <SalesDropdown
+                                v-model="store.dsBrand"
+                                :options="brandOptions"
+                                placeholder="Марка (Все)"
+                                title="Марка"
+                                @change="onBrandChange"
+                            />
                         </div>
                         <div class="col-12 col-sm-6">
-                            <select class="form-select sales-select" v-model="store.dsCity" @change="onCityChange">
-                                <option value="">Город (Все)</option>
-                                <option v-for="c in availableCities" :key="c" :value="c">{{ c }}</option>
-                            </select>
+                            <SalesDropdown
+                                v-model="store.dsCity"
+                                :options="cityOptions"
+                                placeholder="Город (Все)"
+                                title="Город"
+                                @change="onCityChange"
+                            />
                         </div>
                     </div>
 
