@@ -885,9 +885,18 @@ form .form-check-input:focus {
     overflow: hidden;
     background: #EAECEF;
 }
-[class*="ymaps-2-1-"][class*="-balloon__layout"] {
-    border-radius: 16px !important;
+.ymaps-2-1-79-balloon__layout {
+    padding: 16px;
+    border: none !important;
     overflow: hidden !important;
+}
+.ymaps-2-1-79-balloon,
+.ymaps-2-1-79-balloon__layout {
+    border-radius: 14px !important;
+}
+.ymaps-2-1-79-balloon__tail,
+.ymaps-2-1-79-balloon__tail:after {
+    box-shadow: none !important;
 }
 .sales-map-balloon {
     font-family: 'Open Sans', sans-serif;
