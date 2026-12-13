@@ -4,7 +4,7 @@ import {
     salesStore,
     applyDealershipFilterToVitrine,
 } from './sales-store.js';
-import { SalesDropdown } from './sales-dropdown.js';
+import { SalesDropdown } from './sales-dropdown.js?v=20261213-4';
 
 let ymapsPromise = null;
 function loadYmapsScript() {

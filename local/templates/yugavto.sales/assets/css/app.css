@@ -243,19 +243,22 @@ body.sales-body {
 /* CiS New/Used Switch (2 equal halves, only 2 outer corners rounded) */
 .sales-type-switch {
     display: inline-flex;
+    flex-shrink: 0;
     background: var(--sales-white);
     border-radius: 12px;
     padding: 0;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 .sales-type-switch__btn {
+    flex: 1 0 0;
     border: none;
     background: #F4F5F7;
     color: var(--sales-dark);
     font-weight: 600;
     font-size: 15px;
-    padding: 11px 28px;
-    min-width: 148px;
+    padding: 11px 20px;
+    min-width: 156px;
+    white-space: nowrap;
     text-transform: uppercase;
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -398,9 +401,20 @@ body.sales-body {
     white-space: nowrap;
 }
 .sales-dd__arrow {
-    font-size: 12px;
-    color: var(--sales-dark);
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background-image: url('../images/sales/icon-form-dropdown-down.svg');
+    background-position: center;
+    background-repeat: no-repeat;
     flex-shrink: 0;
+}
+.sales-dd__trigger:hover .sales-dd__arrow,
+.sales-brand-item:hover .sales-dd__arrow {
+    background-image: url('../images/sales/icon-form-dropdown-down-a.svg');
+}
+.sales-dd.is-open .sales-dd__arrow {
+    background-image: url('../images/sales/icon-form-dropdown-cross-a.svg');
 }
 .sales-dd__menu {
     position: absolute;
@@ -846,9 +860,21 @@ body.sales-body {
 .sales-consent__checkbox {
     width: 18px;
     height: 18px;
-    accent-color: var(--sales-yellow);
     flex-shrink: 0;
     margin-top: 2px;
+    cursor: pointer;
+}
+form .form-check-input:checked {
+    background-color: var(--sales-yellow);
+    border-color: var(--sales-yellow);
+}
+form .form-check-input:focus {
+    box-shadow: none;
+    border-color: var(--sales-border);
+}
+.form-check-input.is-invalid ~ .form-check-label,
+.was-validated .form-check-input:invalid ~ .form-check-label {
+    color: #f04124 !important;
 }
 
 /* Dealerships & Rounded Map Balloon */
@@ -924,6 +950,37 @@ body.sales-body {
 .sales-footer__policy-link:hover {
     color: #FFFFFF;
     text-decoration: underline;
+}
+
+/* Cookie Notice (matching main site) */
+.sales-cookie {
+    left: 0;
+    background-color: rgba(0, 0, 0, 0.85);
+    color: #B4BCC6;
+    font-size: 13px;
+    line-height: 1.45;
+    z-index: 1040;
+    display: none;
+}
+.sales-cookie__link {
+    color: #E2E6EC;
+    text-decoration: underline;
+}
+.sales-cookie__link:hover {
+    color: #FFFFFF;
+}
+.sales-cookie__btn {
+    background-color: var(--sales-yellow);
+    color: var(--sales-dark);
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 15px;
+    transition: background-color 0.2s ease;
+    white-space: nowrap;
+}
+.sales-cookie__btn:hover {
+    background-color: var(--sales-yellow-hover);
+    color: var(--sales-dark);
 }
 
 /* Modals (Remodal overlay & close button matching main site) */
@@ -1086,7 +1143,14 @@ body.sales-body {
         padding: 16px;
     }
     .sales-adv-card,
-    .sales-adv-card--tall {
+    .sales-adv-card--clickable {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+.sales-adv-card--clickable:hover {
+    transform: translateY(-2px);
+}
+.sales-adv-card--tall {
         flex-direction: row;
         align-items: center;
         justify-content: flex-start;

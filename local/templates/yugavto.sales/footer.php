@@ -1,21 +1,6 @@
 <?php
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 $tplPath = SITE_TEMPLATE_PATH;
-
-// Дисклеймер с главной страницы холдинга (элемент 87, инфоблок 10)
-$footerDisclaimer = '';
-if (\Bitrix\Main\Loader::includeModule('iblock')) {
-    $resFooter = \CIBlockElement::GetList(
-        [],
-        ['IBLOCK_ID' => 10, 'ID' => 87, 'ACTIVE' => 'Y'],
-        false,
-        ['nTopCount' => 1],
-        ['ID', 'PREVIEW_TEXT']
-    );
-    if ($arFooter = $resFooter->Fetch()) {
-        $footerDisclaimer = trim((string)($arFooter['PREVIEW_TEXT'] ?? ''));
-    }
-}
 ?>
         <footer class="sales-footer">
             <div class="container">
@@ -29,18 +14,35 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
                 </div>
 
                 <div class="sales-footer__policy mt-3">
-                    <a href="https://yug-avto.ru/about/personal-data-policy/" target="_blank" rel="noopener noreferrer" class="sales-footer__policy-link">
+                    <a href="/about/personal-data-policy/" target="_blank" rel="noopener noreferrer" class="sales-footer__policy-link">
                         Политика конфиденциальности
                     </a>
                 </div>
 
-                <?php if (!empty($footerDisclaimer)): ?>
                 <div class="sales-footer__disclaimer mt-3">
-                    <?= $footerDisclaimer; ?>
+                    <p>
+                        Вся представленная на сайте информация, касающаяся стоимости автомобилей, аксессуаров* и сервисного обслуживания, носит информационный характер и не является публичной офертой, определяемой положениями ст. 437 (2) ГК РФ. Для получения подробной информации обращайтесь в наши автосалоны. Опубликованная на данном сайте информация может быть изменена в любое время без предварительного уведомления. Все материалы размещены в соответствии с законодательством РФ.&nbsp;
+                    </p>
+                    <p>
+                        * Стоимость аксессуаров указана без учета стоимости установки.
+                    </p>
                 </div>
-                <?php endif; ?>
             </div>
         </footer>
+
+        <!-- Cookie Notice -->
+        <div class="sales-cookie p-3 position-fixed w-100 bottom-0" id="sales-cookie-bar">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-12 col-md-9 text-center text-md-start sales-cookie__text">
+                        Мы используем системы веб-аналитики (в том числе Яндекс.Метрика) и файлы набора данных (cookie) для полноценного функционирования сайта. Вы всегда можете отключить файлы набора данных (cookie) в настройках вашего браузера. Продолжая использовать сайт, вы соглашаетесь с <a href="/about/personal-data-policy/" target="_blank" rel="nofollow" class="sales-cookie__link">политикой обработки персональных данных</a>.
+                    </div>
+                    <div class="col-12 col-md-3 d-flex justify-content-center justify-content-md-end align-items-center pt-3 pt-md-0">
+                        <a href="#" role="close-cookie" class="sales-cookie__btn text-center text-decoration-none py-2 px-4">Я согласен</a>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- Modals (Remodal) -->
         <?php
@@ -77,6 +79,22 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
                 'ct_subject' => 'Формы лендинга Sales2026 - Рассчитать кредит - на авто',
                 'form_name' => 'Рассчитать кредит - на авто',
             ],
+            [
+                'id' => 'credit',
+                'title' => 'Рассчитать кредит',
+                'subtitle' => false,
+                'goal' => 'Land_Sales2026_credit',
+                'ct_subject' => 'Формы лендинга Sales2026 - Рассчитать кредит',
+                'form_name' => 'Рассчитать кредит',
+            ],
+            [
+                'id' => 'tradein',
+                'title' => 'Обменять автомобиль',
+                'subtitle' => false,
+                'goal' => 'Land_Sales2026_tradein',
+                'ct_subject' => 'Формы лендинга Sales2026 - Обменять автомобиль',
+                'form_name' => 'Обменять автомобиль',
+            ],
         ];
         foreach ($modalsConfig as $m):
         ?>
@@ -103,7 +121,7 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
                 </div>
                 <div class="mb-4">
                     <label class="sales-consent d-flex align-items-start gap-2">
-                        <input type="checkbox" name="CONSENT" class="sales-consent__checkbox" checked required>
+                        <input type="checkbox" name="CONSENT" class="form-check-input sales-consent__checkbox" required>
                         <span class="sales-consent__text">
                             Нажимая кнопку, я подтверждаю свое ознакомление с <a href="/about/personal-data-policy/" target="_blank" rel="nofollow">политикой обработки персональных данных</a> и даю согласие на их обработку
                         </span>

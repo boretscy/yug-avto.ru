@@ -151,8 +151,36 @@
         }
     }
 
+    function getCookie(name) {
+        var matches = document.cookie.match(new RegExp(
+            '(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'
+        ));
+        return matches ? decodeURIComponent(matches[1]) : undefined;
+    }
+
+    function setCookie(name, value) {
+        document.cookie = encodeURIComponent(name) + '=' + encodeURIComponent(value) + '; path=/; max-age=' + (3600 * 24 * 365);
+    }
+
+    function initCookieNotice() {
+        var bar = document.getElementById('sales-cookie-bar');
+        if (!bar) return;
+        if (getCookie('COOKIE_AGRY') !== 'Y') {
+            bar.style.display = 'block';
+        }
+        var btn = bar.querySelector('[role="close-cookie"]');
+        if (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                setCookie('COOKIE_AGRY', 'Y');
+                bar.style.display = 'none';
+            });
+        }
+    }
+
     function init() {
         initPhoneMasks();
+        initCookieNotice();
         document.querySelectorAll('form[data-sales-form="1"]').forEach(function (form) {
             form.addEventListener('submit', handleFormSubmit);
         });

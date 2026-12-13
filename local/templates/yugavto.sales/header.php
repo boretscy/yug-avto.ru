@@ -19,10 +19,6 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
 
         <title><?php $APPLICATION->ShowTitle(); ?></title>
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
         <?php
             $Asset->addCss($tplPath . '/assets/css/lib/bootstrap.min.css');
             $Asset->addCss($tplPath . '/assets/css/lib/remodal.min.css');
@@ -47,11 +43,39 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
         <!-- Favicon -->
         <link rel="icon" href="/favicon.ico" type="image/x-icon">
         <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+        <link rel="apple-touch-icon" sizes="57x57" href="<?= $tplPath; ?>/assets/images/icon/apple-icon-57x57.png?2">
+        <link rel="apple-touch-icon" sizes="60x60" href="<?= $tplPath; ?>/assets/images/icon/apple-icon-60x60.png?2">
+        <link rel="apple-touch-icon" sizes="72x72" href="<?= $tplPath; ?>/assets/images/icon/apple-icon-72x72.png?2">
+        <link rel="apple-touch-icon" sizes="76x76" href="<?= $tplPath; ?>/assets/images/icon/apple-icon-76x76.png?2">
+        <link rel="apple-touch-icon" sizes="114x114" href="<?= $tplPath; ?>/assets/images/icon/apple-icon-114x114.png?2">
+        <link rel="apple-touch-icon" sizes="120x120" href="<?= $tplPath; ?>/assets/images/icon/apple-icon-120x120.png?2">
+        <link rel="apple-touch-icon" sizes="144x144" href="<?= $tplPath; ?>/assets/images/icon/apple-icon-144x144.png?2">
+        <link rel="apple-touch-icon" sizes="152x152" href="<?= $tplPath; ?>/assets/images/icon/apple-icon-152x152.png?2">
         <link rel="apple-touch-icon" sizes="180x180" href="<?= $tplPath; ?>/assets/images/icon/apple-icon-180x180.png?2">
+        <link rel="icon" type="image/png" sizes="192x192" href="<?= $tplPath; ?>/assets/images/icon/android-icon-192x192.png?2">
         <link rel="icon" type="image/png" sizes="32x32" href="<?= $tplPath; ?>/assets/images/icon/favicon-32x32.png?2">
+        <link rel="icon" type="image/png" sizes="96x96" href="<?= $tplPath; ?>/assets/images/icon/favicon-96x96.png?2">
         <link rel="icon" type="image/png" sizes="16x16" href="<?= $tplPath; ?>/assets/images/icon/favicon-16x16.png?2">
+        <link rel="manifest" href="<?= $tplPath; ?>/assets/images/icon/manifest.json?2">
+        <meta name="msapplication-TileColor" content="#ffffff">
+        <meta name="msapplication-TileImage" content="<?= $tplPath; ?>/assets/images/icon/ms-icon-144x144.png?2">
         <meta name="theme-color" content="#ffffff">
         <!-- // Favicon -->
+
+        <!-- Open Graph -->
+        <?php
+            $ogScheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $ogHost = $_SERVER['HTTP_HOST'] ?? 'yug-avto.ru';
+            $ogUrl = $ogScheme . '://' . $ogHost . $APPLICATION->GetCurPage(false);
+            $ogImage = $ogScheme . '://' . $ogHost . $tplPath . '/assets/images/sales/banner.jpg';
+        ?>
+        <meta property="og:title" content="<?php $APPLICATION->ShowTitle(false); ?>"/>
+        <meta property="og:description" content="<?php $APPLICATION->ShowProperty('description'); ?>"/>
+        <meta property="og:site_name" content="Юг-Авто"/>
+        <meta property="og:type" content="website"/>
+        <meta property="og:url" content="<?= htmlspecialcharsbx($ogUrl); ?>"/>
+        <meta property="og:image" content="<?= htmlspecialcharsbx($ogImage); ?>"/>
+        <!-- // Open Graph -->
     </head>
 
     <body class="sales-body position-relative">

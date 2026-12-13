@@ -6,6 +6,8 @@ require($_SERVER["DOCUMENT_ROOT"] . "/bitrix/header.php");
  */
 
 $APPLICATION->SetTitle("Распродажа ниже нуля в Юг-Авто — 18, 19, 20 декабря");
+$APPLICATION->SetPageProperty("title", "Распродажа ниже нуля в Юг-Авто — только 3 дня цены в минусе | 18, 19, 20 декабря");
+$APPLICATION->SetPageProperty("description", "Большая распродажа новых автомобилей и автомобилей с пробегом в Юг-Авто 18, 19 и 20 декабря. Более 1600 авто в наличии с выгодой, специальные условия кредитования и трейд-ин.");
 $tplPath = SITE_TEMPLATE_PATH;
 $docRoot = $_SERVER['DOCUMENT_ROOT'];
 ?>
@@ -20,8 +22,10 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
             <div class="row align-items-start">
                 <div class="col-12 col-md-7">
                     <div class="sales-banner__heading">
-                        <h1 class="sales-banner__title">РАСПРОДАЖА</h1>
-                        <div class="sales-banner__subtitle"><span class="d-block">НИЖЕ НУЛЯ</span><span class="sales-banner__subtitle-indent">В ЮГ-АВТО!</span></div>
+                        <h1 class="m-0">
+                            <span class="sales-banner__title d-block">РАСПРОДАЖА</span>
+                            <span class="sales-banner__subtitle d-block"><span class="d-block">НИЖЕ НУЛЯ</span><span class="sales-banner__subtitle-indent">В ЮГ-АВТО!</span></span>
+                        </h1>
                     </div>
                 </div>
                 <div class="col-12 col-md-5 text-md-end mt-2 mt-md-0">
@@ -65,7 +69,7 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
                     </div>
                 </div>
                 <div class="col-12 col-lg-4 d-flex flex-column gap-3">
-                    <div class="sales-adv-card sales-adv-card--row flex-fill">
+                    <div class="sales-adv-card sales-adv-card--row sales-adv-card--clickable flex-fill" data-remodal-target="tradein" role="button" tabindex="0">
                         <div class="sales-adv-card__icon-wrap">
                             <img src="<?= $tplPath; ?>/assets/images/sales/tradein.png" alt="Trade-in в Вашу пользу" class="sales-adv-card__icon" loading="lazy">
                         </div>
@@ -74,7 +78,7 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
                             <div class="sales-adv-card__text">на особых условиях</div>
                         </div>
                     </div>
-                    <div class="sales-adv-card sales-adv-card--row flex-fill">
+                    <div class="sales-adv-card sales-adv-card--row sales-adv-card--clickable flex-fill" data-remodal-target="fix" role="button" tabindex="0">
                         <div class="sales-adv-card__icon-wrap">
                             <img src="<?= $tplPath; ?>/assets/images/sales/deal.png" alt="Прозрачные условия сделки" class="sales-adv-card__icon" loading="lazy">
                         </div>
@@ -85,7 +89,7 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
                     </div>
                 </div>
                 <div class="col-12 col-lg-4">
-                    <div class="sales-adv-card sales-adv-card--tall h-100">
+                    <div class="sales-adv-card sales-adv-card--tall sales-adv-card--clickable h-100" data-remodal-target="credit" role="button" tabindex="0">
                         <div class="sales-adv-card__icon-wrap">
                             <img src="<?= $tplPath; ?>/assets/images/sales/credit.png" alt="Специальные кредитные предложения" class="sales-adv-card__icon" loading="lazy">
                         </div>
@@ -108,7 +112,7 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
 
                 <div class="row position-relative sales-inline-form__inner">
                     <div class="col-12 col-md-6 offset-md-6">
-                        <h2 class="sales-inline-form__title">ЗАФИКСИРУЙТЕ ЦЕНУ<br>РАСПРОДАЖИ ДО 20 ДЕКАБРЯ</h2>
+                        <h2 class="sales-inline-form__title">ЗАФИКСИРУЙТЕ ЦЕНУ<br>РАСПРОДАЖИ <br class="d-md-none">ДО 20 ДЕКАБРЯ</h2>
 
                         <form class="sales-form" data-sales-form="1" data-goal="Land_Sales2026_inline" data-ct-subject="Формы лендинга Sales2026 - Зафиксируйте цену распродажи" novalidate>
                             <input type="hidden" name="FORM_NAME" value="Инлайн-форма (Зафиксируйте цену распродажи)">
@@ -122,7 +126,7 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
                             </div>
                             <div class="mb-3">
                                 <label class="sales-consent sales-consent--light d-flex align-items-start gap-2">
-                                    <input type="checkbox" name="CONSENT" class="sales-consent__checkbox" checked required>
+                                    <input type="checkbox" name="CONSENT" class="form-check-input sales-consent__checkbox" required>
                                     <span class="sales-consent__text">
                                         Нажимая кнопку, я подтверждаю свое ознакомление с <a href="/about/personal-data-policy/" target="_blank" rel="nofollow">политикой обработки персональных данных</a> и даю согласие на их обработку
                                     </span>

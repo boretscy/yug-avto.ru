@@ -53,14 +53,10 @@ export const SalesDropdown = {
                 <img :src="icon" alt="" width="16" height="16">
             </span>
             <span class="sales-dd__label">{{ currentLabel }}</span>
-            <span v-if="variant !== 'sort'" class="sales-dd__arrow">▾</span>
+            <span v-if="variant !== 'sort'" class="sales-dd__arrow"></span>
         </button>
 
         <div v-if="isOpen" class="sales-dd__menu">
-            <div v-if="variant !== 'sort'" class="sales-dd__header">
-                <span class="sales-dd__title">{{ title || placeholder }}</span>
-                <button type="button" class="sales-dd__close" aria-label="Закрыть" @click.stop="close">×</button>
-            </div>
             <div class="sales-dd__list">
                 <button
                     type="button"
