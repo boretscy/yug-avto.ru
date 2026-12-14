@@ -339,36 +339,40 @@ export const SalesDealershipsApp = {
 
             <!-- Map + Floating Card (PC overlay left / Mobile above map) -->
             <div class="sales-ds-map-wrap">
-                <div v-if="selectedDealership" class="sales-ds-card">
-                    <div class="sales-dealership-info__name">{{ selectedDealership.name }}</div>
-                    <div class="sales-dealership-info__row" v-if="selectedDealership.address">
-                        <img src="/local/templates/yugavto.sales/assets/images/sales/icon-dealerships-map-marker.svg" alt="" width="16" height="16">
-                        <span>{{ selectedDealership.address }}</span>
+                <div v-if="selectedDealership" class="sales-ds-card d-flex flex-column justify-content-between">
+                    <div class="sales-dealership-info__name mb-0">{{ selectedDealership.name }}</div>
+
+                    <div class="sales-ds-card__details">
+                        <div class="sales-dealership-info__row" v-if="selectedDealership.address">
+                            <img src="/local/templates/yugavto.sales/assets/images/sales/icon-dealerships-map-marker.svg" alt="" width="16" height="16">
+                            <span>{{ selectedDealership.address }}</span>
+                        </div>
+                        <div class="sales-dealership-info__row" v-if="selectedDealership.phone">
+                            <img src="/local/templates/yugavto.sales/assets/images/sales/icon-dealerships-phone.svg" alt="" width="16" height="16">
+                            <a :href="'tel:+' + selectedDealership.phone.replace(/\\D/g, '')" class="sales-dealership-info__phone">
+                                {{ formatPhone(selectedDealership.phone) }}
+                            </a>
+                        </div>
+                        <div class="sales-dealership-info__row mb-0">
+                            <img src="/local/templates/yugavto.sales/assets/images/sales/icon-dealerships-clock.svg" alt="" width="16" height="16">
+                            <span>{{ selectedDealership.work_time }}</span>
+                        </div>
                     </div>
-                    <div class="sales-dealership-info__row" v-if="selectedDealership.phone">
-                        <img src="/local/templates/yugavto.sales/assets/images/sales/icon-dealerships-phone.svg" alt="" width="16" height="16">
-                        <a :href="'tel:+' + selectedDealership.phone.replace(/\\D/g, '')" class="sales-dealership-info__phone">
-                            {{ formatPhone(selectedDealership.phone) }}
+
+                    <div class="sales-ds-card__footer">
+                        <a
+                            :href="'https://yandex.ru/maps/?rtext=~' + selectedDealership.coords_lat + ',' + selectedDealership.coords_lon"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="sales-dealership-info__route"
+                        >
+                            ПОСТРОИТЬ МАРШРУТ &gt;
                         </a>
-                    </div>
-                    <div class="sales-dealership-info__row">
-                        <img src="/local/templates/yugavto.sales/assets/images/sales/icon-dealerships-clock.svg" alt="" width="16" height="16">
-                        <span>{{ selectedDealership.work_time }}</span>
-                    </div>
-
-                    <a
-                        :href="'https://yandex.ru/maps/?rtext=~' + selectedDealership.coords_lat + ',' + selectedDealership.coords_lon"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="sales-dealership-info__route"
-                    >
-                        ПОСТРОИТЬ МАРШРУТ &gt;
-                    </a>
-
-                    <div class="mt-auto pt-2">
-                        <button type="button" class="btn sales-btn-yellow w-100" @click="openCallbackForDealership(selectedDealership)">
-                            ЗАКАЗАТЬ ЗВОНОК
-                        </button>
+                        <div>
+                            <button type="button" class="btn sales-btn-yellow w-100" @click="openCallbackForDealership(selectedDealership)">
+                                ЗАКАЗАТЬ ЗВОНОК
+                            </button>
+                        </div>
                     </div>
                 </div>
 

@@ -637,16 +637,17 @@ body.sales-body {
 }
 .sales-badge-hint {
     position: relative;
+    top: 0px;
     display: inline-flex;
     align-items: center;
-    vertical-align: middle;
+    vertical-align: super;
     cursor: pointer;
-    margin-left: 3px;
+    margin-left: 0px;
 }
 .sales-badge-hint__icon {
     display: block;
-    width: 13px;
-    height: 13px;
+    width: 11px;
+    height: 11px;
 }
 .sales-badge-hint__popup {
     display: none;
@@ -911,9 +912,19 @@ form .form-check-input:focus {
     box-shadow: none;
     border-color: var(--sales-border);
 }
+.form-check-input.is-invalid {
+    border-color: #f04124 !important;
+}
 .form-check-input.is-invalid ~ .form-check-label,
+.form-check-input.is-invalid ~ .sales-consent__text,
 .was-validated .form-check-input:invalid ~ .form-check-label {
     color: #f04124 !important;
+}
+.form-check-input.is-invalid ~ .sales-consent__text a {
+    color: var(--sales-dark);
+}
+.sales-consent--light .form-check-input.is-invalid ~ .sales-consent__text a {
+    color: #FFFFFF;
 }
 
 /* Dealerships (3 dropdowns + map + floating card overlay) */
@@ -930,7 +941,7 @@ form .form-check-input:focus {
     top: 20px;
     left: 20px;
     bottom: 20px;
-    width: 340px;
+    width: 390px;
     max-width: calc(100% - 40px);
     background: var(--sales-white);
     border-radius: 20px;
@@ -972,27 +983,29 @@ form .form-check-input:focus {
     margin-bottom: 4px;
 }
 .sales-dealership-info__name {
-    font-size: 20px;
+    font-size: 32px;
     font-weight: 700;
+    line-height: 1.15;
     text-transform: uppercase;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 .sales-dealership-info__row {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 10px;
-    font-size: 14px;
+    margin-bottom: 12px;
+    font-size: 16px;
 }
 .sales-dealership-info__phone {
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 700;
     color: var(--sales-dark);
     text-decoration: none;
+    white-space: nowrap;
 }
 .sales-dealership-info__route {
     display: inline-block;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--sales-muted);
     text-decoration: none;
@@ -1260,6 +1273,18 @@ form .form-check-input:focus {
         padding: 0 0 20px;
         border-radius: 0;
         box-shadow: none;
+    }
+    .sales-dealership-info__name {
+        font-size: 24px;
+    }
+    .sales-dealership-info__row {
+        font-size: 14px;
+    }
+    .sales-dealership-info__phone {
+        font-size: 18px;
+    }
+    .sales-dealership-info__route {
+        font-size: 14px;
     }
     .sales-dealership-map {
         height: 360px;
