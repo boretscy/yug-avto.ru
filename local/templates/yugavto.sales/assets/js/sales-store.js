@@ -51,6 +51,25 @@ export const salesStore = reactive({
     dsCity: '',
 });
 
+export async function loadCombinedTotal() {
+    if (salesStore.allTotal > 0) return;
+    try {
+        const [resNew, resUsed] = await Promise.all([
+            fetch('/api/v1/cis/vehicles?type=new&limit=1&no_cta=1'),
+            fetch('/api/v1/cis/vehicles?type=used&limit=1&no_cta=1'),
+        ]);
+        const [dataNew, dataUsed] = await Promise.all([resNew.json(), resUsed.json()]);
+        const countNew = Number(dataNew.totalCount ?? dataNew.total ?? 0);
+        const countUsed = Number(dataUsed.totalCount ?? dataUsed.total ?? 0);
+        const sum = countNew + countUsed;
+        if (sum > 0) {
+            salesStore.allTotal = sum;
+        }
+    } catch (e) {
+        console.error('loadCombinedTotal error:', e);
+    }
+}
+
 export async function loadDealerships() {
     if (salesStore.dealershipsLoaded) return;
     try {
@@ -162,9 +181,6 @@ export async function loadVehicles(append = false) {
         }
         const totalNum = Number(data.totalCount ?? data.total ?? (data.meta && data.meta.count) ?? 0);
         salesStore.total = totalNum;
-        if (!salesStore.city && !salesStore.brand && !salesStore.model && totalNum > 0) {
-            salesStore.allTotal = totalNum;
-        }
     } catch (e) {
         console.error('loadVehicles error:', e);
     } finally {

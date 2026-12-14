@@ -3,7 +3,7 @@ import {
     SALES_CONFIG,
     salesStore,
     applyDealershipFilterToVitrine,
-} from './sales-store.js';
+} from './sales-store.js?v=20261214-2';
 import { SalesDropdown } from './sales-dropdown.js?v=20261213-4';
 
 let ymapsPromise = null;

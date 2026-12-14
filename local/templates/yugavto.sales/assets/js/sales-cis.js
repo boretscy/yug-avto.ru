@@ -7,7 +7,7 @@ import {
     syncVitrineToDealerships,
     formatPrice,
     pluralVehicles,
-} from './sales-store.js';
+} from './sales-store.js?v=20261214-2';
 import { SalesDropdown } from './sales-dropdown.js?v=20261213-4';
 
 export const SalesCisApp = {
