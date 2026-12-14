@@ -22,7 +22,7 @@ function generateSeed() {
 export const salesStore = reactive({
     // Состояние витрины CiS
     type: 'new', // 'new' | 'used'
-    city: '', // '' = Все города
+    cities: [], // [] = Все города
     brand: '',
     model: '',
     priceMinBound: 0,
@@ -42,15 +42,51 @@ export const salesStore = reactive({
     allTotal: 0,
     brands: [],
     models: [],
-    activeDealershipCodes: [], // Актуальные коды ДЦ из /filter (где реально есть авто)
+    baseDealershipCodes: [], // Все активные коды ДЦ для текущего type (без сужения по city/brand)
+    activeDealershipCodes: [], // Актуальные коды ДЦ из /filter с учётом текущих фильтров
 
     // Состояние блока Dealerships (Краснодар и Яблоновский раздельно)
     dealerships: [],
     dealershipsLoaded: false,
     dsBrand: '',
-    dsCity: '',
+    dsCities: [],
     dsSalon: '',
 });
+
+export function dsCitiesToVitrineCities(dsCities) {
+    const set = new Set();
+    (Array.isArray(dsCities) ? dsCities : []).forEach((c) => {
+        if (!c) return;
+        set.add(c === 'Яблоновский' ? 'Краснодар' : c);
+    });
+    return Array.from(set);
+}
+
+export function vitrineCitiesToDsCities(vitrineCities) {
+    const set = new Set();
+    (Array.isArray(vitrineCities) ? vitrineCities : []).forEach((c) => {
+        if (!c) return;
+        if (c === 'Краснодар') {
+            set.add('Краснодар');
+            set.add('Яблоновский');
+        } else {
+            set.add(c);
+        }
+    });
+    return Array.from(set);
+}
+
+export function getBrandActiveDsCities(brandCode) {
+    const activeCodes = new Set(salesStore.activeDealershipCodes || []);
+    const set = new Set();
+    salesStore.dealerships.forEach((d) => {
+        if (!d.coords_lat || !d.coords_lon || !d.city) return;
+        if (activeCodes.size > 0 && !activeCodes.has(Number(d.code))) return;
+        if (salesStore.type === 'new' && brandCode && d.brand_code !== brandCode) return;
+        set.add(d.city);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'ru'));
+}
 
 export async function loadCombinedTotal() {
     if (salesStore.allTotal > 0) return;
@@ -86,9 +122,10 @@ export async function loadDealerships() {
 }
 
 export async function loadFilterData() {
+    const isBaseQuery = salesStore.cities.length === 0 && !salesStore.brand;
     const params = new URLSearchParams();
     params.set('type', salesStore.type);
-    if (salesStore.city) params.set('city', salesStore.city);
+    if (salesStore.cities.length > 0) params.set('city', salesStore.cities.join(','));
     if (salesStore.brand) params.set('brand', salesStore.brand);
 
     try {
@@ -113,9 +150,13 @@ export async function loadFilterData() {
         }
 
         if (dropLists && Array.isArray(dropLists.dealerships)) {
-            salesStore.activeDealershipCodes = dropLists.dealerships
+            const activeCodes = dropLists.dealerships
                 .filter((d) => Number(d.vehicles || 0) > 0)
                 .map((d) => Number(d.code));
+            salesStore.activeDealershipCodes = activeCodes;
+            if (isBaseQuery) {
+                salesStore.baseDealershipCodes = activeCodes;
+            }
         }
 
         const priceRange = (data && data.ranges && data.ranges.price) || (data && data.price) || (dropLists && dropLists.price);
@@ -158,7 +199,7 @@ export async function loadVehicles(append = false) {
     if ((salesStore.sort || 'random') === 'random') {
         params.set('seed', salesStore.seed);
     }
-    if (salesStore.city) params.set('city', salesStore.city);
+    if (salesStore.cities.length > 0) params.set('city', salesStore.cities.join(','));
     if (salesStore.brand) params.set('brand', salesStore.brand);
     if (salesStore.model) params.set('model', salesStore.model);
     if (salesStore.priceFrom > salesStore.priceMinBound) {
@@ -194,37 +235,69 @@ export async function loadVehicles(append = false) {
 export function syncVitrineToDealerships() {
     salesStore.dsBrand = salesStore.brand || '';
     salesStore.dsSalon = '';
-    if (!salesStore.city) {
-        salesStore.dsCity = '';
-    } else if (salesStore.city !== 'Краснодар') {
-        salesStore.dsCity = salesStore.city;
-    } else {
-        if (salesStore.dsCity !== 'Краснодар' && salesStore.dsCity !== 'Яблоновский') {
-            salesStore.dsCity = 'Краснодар';
-        }
+    salesStore.dsCities = vitrineCitiesToDsCities(salesStore.cities);
+}
+
+// Синхронизация после выбора бренда в витрине (вызывается после loadFilterData)
+export function syncVitrineBrandSelection(hadCitiesBefore) {
+    salesStore.dsSalon = '';
+    if (!salesStore.brand) {
+        salesStore.dsBrand = '';
+        salesStore.dsCities = vitrineCitiesToDsCities(salesStore.cities);
+        return;
     }
+
+    const brandDsCities = getBrandActiveDsCities(salesStore.brand);
+    salesStore.dsBrand = salesStore.brand;
+
+    if (!hadCitiesBefore) {
+        // Город заранее не был выбран — отмечаем все города бренда
+        salesStore.cities = dsCitiesToVitrineCities(brandDsCities);
+        salesStore.dsCities = brandDsCities;
+    } else {
+        // Город уже был выбран — оставляем выбранные города витрины, а в ДЦ точные города активных ДЦ бренда
+        salesStore.dsCities = brandDsCities.length
+            ? brandDsCities
+            : vitrineCitiesToDsCities(salesStore.cities);
+    }
+}
+
+// Полный сброс витрины и блока ДЦ (с сохранением типа авто Новые / С пробегом)
+export async function resetAllFilters() {
+    salesStore.cities = [];
+    salesStore.brand = '';
+    salesStore.model = '';
+    salesStore.priceFrom = 0;
+    salesStore.priceTo = 15000000;
+    salesStore.sort = 'random';
+    salesStore.dsCities = [];
+    salesStore.dsBrand = '';
+    salesStore.dsSalon = '';
+    await loadFilterData();
+    await loadVehicles(false);
 }
 
 // Смена типа авто (Новые / С пробегом) из блока Dealerships
 export async function switchTypeFromDealerships(newType) {
     if (salesStore.type === newType) return;
     salesStore.type = newType;
-    salesStore.city = '';
+    salesStore.cities = [];
     salesStore.brand = '';
     salesStore.model = '';
-    salesStore.dsCity = '';
+    salesStore.dsCities = [];
     salesStore.dsBrand = '';
     salesStore.dsSalon = '';
     salesStore.priceFrom = 0;
     salesStore.priceTo = 15000000;
+    salesStore.sort = 'random';
     await loadFilterData();
     await loadVehicles(false);
 }
 
 // Синхронизация: Dealerships -> Витрина (сброс остальных фильтров)
-export async function applyDealershipFilterToVitrine(brandCode, cityName) {
+export async function applyDealershipFilterToVitrine(brandCode, dsCities) {
     salesStore.brand = brandCode || '';
-    salesStore.city = cityName === 'Яблоновский' ? 'Краснодар' : (cityName || '');
+    salesStore.cities = dsCitiesToVitrineCities(dsCities);
     salesStore.model = '';
     salesStore.priceFrom = 0;
     salesStore.priceTo = 15000000;

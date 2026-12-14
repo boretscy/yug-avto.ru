@@ -329,6 +329,30 @@ body.sales-body {
     background-color: var(--sales-yellow);
     color: var(--sales-dark);
 }
+.sales-brand-item--reset {
+    color: var(--sales-muted);
+    font-weight: 500;
+}
+.sales-brand-item--reset:hover,
+.sales-brand-item--reset:focus {
+    color: var(--sales-dark);
+}
+.sales-brand-reset-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    background-color: #F0F2F5;
+    color: var(--sales-muted);
+    font-size: 16px;
+    line-height: 1;
+    border-radius: 6px;
+}
+.sales-brand-item--reset:hover .sales-brand-reset-icon {
+    background-color: var(--sales-yellow);
+    color: var(--sales-dark);
+}
 
 /* All Brands Modal (rounded 20px) */
 .sales-brands-overlay {
@@ -952,6 +976,32 @@ form .form-check-input:focus {
     flex-direction: column;
     overflow-y: auto;
 }
+.sales-ds-card__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--sales-muted);
+    font-size: 24px;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sales-ds-card__close:hover,
+.sales-ds-card__close:focus {
+    background-color: #F4F5F7;
+    color: var(--sales-dark);
+}
+.sales-ds-card .sales-dealership-info__name {
+    padding-right: 32px;
+}
 .sales-dealership-map {
     width: 100%;
     height: 480px;
@@ -1273,6 +1323,9 @@ form .form-check-input:focus {
         padding: 0 0 20px;
         border-radius: 0;
         box-shadow: none;
+    }
+    .sales-ds-card .sales-dealership-info__name {
+        padding-right: 0;
     }
     .sales-dealership-info__name {
         font-size: 24px;

@@ -5,10 +5,12 @@ import {
     loadFilterData,
     loadVehicles,
     syncVitrineToDealerships,
+    syncVitrineBrandSelection,
+    resetAllFilters,
     formatPrice,
     pluralVehicles,
-} from './sales-store.js?v=20261214-3';
-import { SalesDropdown } from './sales-dropdown.js?v=20261213-4';
+} from './sales-store.js?v=20261214-5';
+import { SalesDropdown } from './sales-dropdown.js?v=20261214-5';
 
 export const SalesCisApp = {
     components: { SalesDropdown },
@@ -79,6 +81,7 @@ export const SalesCisApp = {
         async function switchType(newType) {
             if (salesStore.type === newType) return;
             salesStore.type = newType;
+            salesStore.cities = [];
             salesStore.brand = '';
             salesStore.model = '';
             salesStore.priceFrom = 0;
@@ -90,32 +93,41 @@ export const SalesCisApp = {
         }
 
         async function onCityChange() {
-            salesStore.brand = '';
             salesStore.model = '';
             salesStore.priceFrom = 0;
             salesStore.priceTo = 15000000;
-            syncVitrineToDealerships();
             await loadFilterData();
+            if (salesStore.brand && !salesStore.brands.some((b) => b.code === salesStore.brand)) {
+                salesStore.brand = '';
+                await loadFilterData();
+            }
+            if (salesStore.brand) {
+                syncVitrineBrandSelection(salesStore.cities.length > 0);
+            } else {
+                syncVitrineToDealerships();
+            }
             await loadVehicles(false);
         }
 
         async function selectBrand(brandCode) {
+            const hadCitiesBefore = salesStore.cities.length > 0;
             salesStore.brand = salesStore.brand === brandCode ? '' : brandCode;
             salesStore.model = '';
             salesStore.priceFrom = 0;
             salesStore.priceTo = 15000000;
             showAllBrandsModal.value = false;
-            syncVitrineToDealerships();
             await loadFilterData();
+            syncVitrineBrandSelection(hadCitiesBefore);
             await loadVehicles(false);
         }
 
         async function onBrandSelectChange() {
+            const hadCitiesBefore = salesStore.cities.length > 0;
             salesStore.model = '';
             salesStore.priceFrom = 0;
             salesStore.priceTo = 15000000;
-            syncVitrineToDealerships();
             await loadFilterData();
+            syncVitrineBrandSelection(hadCitiesBefore);
             await loadVehicles(false);
         }
 
@@ -150,15 +162,7 @@ export const SalesCisApp = {
         }
 
         async function resetFilters() {
-            salesStore.city = '';
-            salesStore.brand = '';
-            salesStore.model = '';
-            salesStore.priceFrom = 0;
-            salesStore.priceTo = 15000000;
-            salesStore.sort = 'random';
-            syncVitrineToDealerships();
-            await loadFilterData();
-            await loadVehicles(false);
+            await resetAllFilters();
         }
 
         function getCarImage(car) {
@@ -276,6 +280,10 @@ export const SalesCisApp = {
                     <span>{{ b.name }}</span>
                     <span class="sales-brand-count">{{ b.vehicles || b.count || 0 }}</span>
                 </a>
+                <a href="#" v-if="store.brand" class="sales-brand-item sales-brand-item--reset" @click.prevent="resetFilters">
+                    <span>Сбросить выбор</span>
+                    <span class="sales-brand-reset-icon" aria-hidden="true">×</span>
+                </a>
                 <a href="#" v-if="hasMoreBrands" class="sales-brand-item fw-bold" @click.prevent="showAllBrandsModal = true">
                     <span>Все марки</span>
                     <span class="sales-dd__arrow"></span>
@@ -290,8 +298,9 @@ export const SalesCisApp = {
             <!-- Filters -->
             <div class="sales-filter-grid mb-3">
                 <SalesDropdown
-                    v-model="store.city"
+                    v-model="store.cities"
                     :options="config.vitrineCities"
+                    :multiple="true"
                     placeholder="Все города"
                     title="Город"
                     @change="onCityChange"
@@ -300,6 +309,7 @@ export const SalesCisApp = {
                 <SalesDropdown
                     :model-value="store.type"
                     :options="typeOptions"
+                    :allow-deselect="false"
                     placeholder="Новые автомобили"
                     title="Тип автомобиля"
                     @change="switchType"
