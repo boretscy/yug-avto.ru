@@ -23,6 +23,10 @@ include __DIR__.'/vendor/YAApi.php';
 $route = YAApi::Route();
 if ($route['entity'] === 'v1' && $route['id'] === 'cis') {
     $path = $_SERVER['REQUEST_URI'];
+    if (strpos($path, 'token=') === false) {
+        $sep = (strpos($path, '?') === false) ? '?' : '&';
+        $path .= $sep . 'token=ef6541490c8bb9d481d37020b6a1953e';
+    }
     $goUrl = 'https://' . YApp::GO_API_DOMAIN . $path;
     $ch = curl_init($goUrl);
     curl_setopt_array($ch, [
