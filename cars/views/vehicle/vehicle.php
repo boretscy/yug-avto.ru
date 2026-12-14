@@ -226,12 +226,12 @@
                     </div>
                     <?php } */ ?>
                 <div class="row py-1 discount-price">
-                    <div class="col-8 c-yadarkgray">Цена без учета выгод</div>
-                    <div class="col-4 ps-0 text-end" role="max-price"><?= number_format($data['price'], 0, '.', ' ');?> ₽</div>
+                    <div class="col-7 c-yadarkgray">Цена без учета выгод</div>
+                    <div class="col-5 ps-0 text-end text-nowrap" role="max-price"><?= number_format($data['price'], 0, '.', ' ');?> ₽</div>
                 </div>
                 <div class="row py-1 mb-5 discount-price">
-                    <div class="col-8 c-yadarkgray">Цена с учетом выгод</div>
-                    <div class="col-4 ps-0 text-end fw-bold" role="min-price"><?= (!empty($data['_used_sale']) ? 'от ' : '');?><?= number_format($data['min_price'], 0, '.', ' ');?> ₽</div>
+                    <div class="col-7 c-yadarkgray">Цена с учетом выгод</div>
+                    <div class="col-5 ps-0 text-end fw-bold text-nowrap" role="min-price"><?= (!empty($data['_used_sale']) ? 'от ' : '');?><?= number_format($data['min_price'], 0, '.', ' ');?> ₽</div>
                 </div>
                 <?php } ?>
                 <a
