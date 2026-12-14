@@ -372,7 +372,7 @@ export const SalesCisApp = {
             </div>
 
             <!-- Loading -->
-            <div v-if="store.loading" class="text-center py-5 text-muted">Подбираем автомобили…</div>
+            <div v-if="store.loading && !store.vehicles.length" class="text-center py-5 text-muted">Подбираем автомобили…</div>
 
             <!-- Empty State -->
             <div v-else-if="!store.vehicles.length" class="text-center py-5">
@@ -382,7 +382,7 @@ export const SalesCisApp = {
             </div>
 
             <!-- Cards Grid -->
-            <div v-else class="row g-3">
+            <div v-else class="row g-3 sales-cards-grid" :class="{ 'is-loading': store.loading }">
                 <div class="col-12 col-sm-6 col-lg-4 col-xl-3" v-for="car in store.vehicles" :key="car.id">
                     <div class="sales-car-card">
                         <div class="sales-car-card__img-wrap">

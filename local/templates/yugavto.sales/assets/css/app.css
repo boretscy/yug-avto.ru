@@ -635,6 +635,13 @@ body.sales-body {
 }
 
 /* Vehicle Card (no hover shadow, exact badge radius, nowrap specs) */
+.sales-cards-grid {
+    transition: opacity 0.15s ease;
+}
+.sales-cards-grid.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+}
 .sales-car-card {
     background: var(--sales-white);
     border: 1px solid #ECEEF2;
