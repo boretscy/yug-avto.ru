@@ -15,8 +15,8 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
 <main class="sales-main">
     <!-- Banner -->
     <section class="sales-banner">
-        <div class="sales-banner__bg d-none d-md-block" style="background-image: url('<?= $tplPath; ?>/assets/images/sales/banner.jpg');"></div>
-        <div class="sales-banner__bg d-block d-md-none" style="background-image: url('<?= $tplPath; ?>/assets/images/sales/banner-m.jpg');"></div>
+        <div class="sales-banner__bg d-none d-md-block" style="background-image: url('<?= $tplPath; ?>/assets/images/sales/banner.jpg?<?= @md5_file($docRoot . $tplPath . '/assets/images/sales/banner.jpg'); ?>');"></div>
+        <div class="sales-banner__bg d-block d-md-none" style="background-image: url('<?= $tplPath; ?>/assets/images/sales/banner-m.jpg?<?= @md5_file($docRoot . $tplPath . '/assets/images/sales/banner-m.jpg'); ?>');"></div>
 
         <div class="container position-relative sales-banner__content">
             <div class="row align-items-start">
@@ -107,8 +107,8 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
     <section class="sales-section sales-inline-form-section">
         <div class="container">
             <div class="sales-inline-form position-relative overflow-hidden">
-                <div class="sales-inline-form__bg d-none d-md-block" style="background-image: url('<?= $tplPath; ?>/assets/images/sales/form-bg-pc.jpg');"></div>
-                <div class="sales-inline-form__bg d-block d-md-none" style="background-image: url('<?= $tplPath; ?>/assets/images/sales/form-bg-m.jpg');"></div>
+                <div class="sales-inline-form__bg d-none d-md-block" style="background-image: url('<?= $tplPath; ?>/assets/images/sales/form-bg-pc.jpg?<?= @md5_file($docRoot . $tplPath . '/assets/images/sales/form-bg-pc.jpg'); ?>');"></div>
+                <div class="sales-inline-form__bg d-block d-md-none" style="background-image: url('<?= $tplPath; ?>/assets/images/sales/form-bg-m.jpg?<?= @md5_file($docRoot . $tplPath . '/assets/images/sales/form-bg-m.jpg'); ?>');"></div>
 
                 <div class="row position-relative sales-inline-form__inner">
                     <div class="col-12 col-md-6 offset-md-6">
