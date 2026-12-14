@@ -1,4 +1,5 @@
 <?php 
+    $data = YAppShowroom::applyUsedSaleDiscount($data);
     $Asset = \Bitrix\Main\Page\Asset::getInstance();
     $Asset->addCss($app->Conf()['assetsUrl'].'/assets/css/vehicle-card.css?'.md5_file($_SERVER['DOCUMENT_ROOT'].$app->Conf()['assetsUrl'].'/assets/css/vehicle-card.css'));
     $Asset->addCss($app->Conf()['assetsUrl'].'/assets/css/vehicle.css?'.md5_file($_SERVER['DOCUMENT_ROOT'].$app->Conf()['assetsUrl'].'/assets/css/vehicle.css'));
@@ -23,7 +24,7 @@
                         </div>
                         <div class="col-md-5 col-xl-2 text-md-end">
                             <div class="h3 fw-bold my-1 <?= (($data['price']-$data['min_price']==0)?'vehicle-title-price':'');?>" role="min-price">
-                                <?= number_format($data['min_price'], 0, '.', ' ');?> ₽
+                                <?= (!empty($data['_used_sale']) ? 'от ' : '');?><?= number_format($data['min_price'], 0, '.', ' ');?> ₽
                             </div>
                             <?php if ( $data['price'] - $data['min_price'] > 0 ) { ?>
                             <div class="text-decoration-line-through">

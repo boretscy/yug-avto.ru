@@ -90,8 +90,16 @@
 			$tags = $item['_tags'] ?? [];
 			$general = $item['_general'] ?? [];
 			$bodyCode = $item['body']['code'] ?? '';
-			$price = $item['price'] ?? 0;
-			$minPrice = $item['min_price'] ?? $price;
+			$price = (float)($item['price'] ?? 0);
+			$minPrice = (float)($item['min_price'] ?? $price);
+			$isUsedSale = false;
+			if ($entity === 'used' && $price > 0 && ($minPrice <= 0 || $minPrice >= $price)) {
+				$usedBenefit = (int)round($price * 0.1, -2);
+				if ($usedBenefit > 0 && $usedBenefit < $price) {
+					$minPrice = $price - $usedBenefit;
+					$isUsedSale = true;
+				}
+			}
 			$statusName = $item['status']['name'] ?? '';
 			?>
 			<div class="swiper-slide h-auto">
@@ -146,7 +154,7 @@
 						<?php } ?>
 						<div class="vehicle-card-status text-uppercase my-2 c-yayellow fw-bold"><?= htmlspecialchars($statusName) ?></div>
 						<div class="vehicle-card-price my-2 d-flex justify-content-between align-items-end">
-							<span class="price c-yablack fw-bold"><?= number_format($minPrice, 0, '.', ' ') ?> ₽</span>
+							<span class="price c-yablack fw-bold"><?= ($isUsedSale ? 'от ' : '') ?><?= number_format($minPrice, 0, '.', ' ') ?> ₽</span>
 							<?php if ($minPrice < $price) { ?>
 							<span class="fw-light c-yadarkgray text-decoration-line-through mb-1"><?= number_format($price, 0, '.', ' ') ?> ₽</span>
 							<?php } ?>

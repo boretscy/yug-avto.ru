@@ -2,6 +2,27 @@
 
     class YAppShowroom {
 
+        public const USED_SALE_DISCOUNT_PERCENT = 10; // Временная акция на б/у (для отката выставить 0)
+
+        public static function applyUsedSaleDiscount( array $item, bool $forceUsed = false ): array {
+            if ( self::USED_SALE_DISCOUNT_PERCENT <= 0 ) {
+                return $item;
+            }
+            $isUsed = $forceUsed
+                || (($item['entity'] ?? '') === 'used')
+                || !empty($item['is_used']);
+            $price = (float)($item['price'] ?? 0);
+            $minPrice = (float)($item['min_price'] ?? $price);
+            if ( $isUsed && $price > 0 && ($minPrice <= 0 || $minPrice >= $price) ) {
+                $benefit = (int)round($price * self::USED_SALE_DISCOUNT_PERCENT / 100, -2);
+                if ( $benefit > 0 && $benefit < $price ) {
+                    $item['min_price'] = $price - $benefit;
+                    $item['_used_sale'] = true;
+                }
+            }
+            return $item;
+        }
+
         ////////////////////////////////////////////////////////////////
 		// Help  ///////////////////////////////////////////////////////
 		////////////////////////////////////////////////////////////////

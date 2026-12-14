@@ -14,6 +14,16 @@ $carYear = $item['year'] ?? '';
 $carMileage = (!empty($item['mileage'])) ? number_format($item['mileage'], 0, '.', ' ') . ' км' : '';
 $carEquipment = (($vehicleMode == 'new' && !empty($item['equipment'])) ? $item['equipment'] : '');
 $carType = (($vehicleMode == 'used') ? 'с пробегом' : 'новый');
+$isUsedSale = false;
+$itemPrice = (float)($item['price'] ?? 0);
+$itemMinPrice = (float)($item['min_price'] ?? $itemPrice);
+if ($vehicleMode == 'used' && $itemPrice > 0 && ($itemMinPrice <= 0 || $itemMinPrice >= $itemPrice)) {
+	$usedBenefit = (int)round($itemPrice * 0.1, -2);
+	if ($usedBenefit > 0 && $usedBenefit < $itemPrice) {
+		$item['min_price'] = $itemPrice - $usedBenefit;
+		$isUsedSale = true;
+	}
+}
 
 $carImgText = $carBrand . ' ' . $carModel;
 ?>
@@ -80,15 +90,17 @@ $carImgText = $carBrand . ' ' . $carModel;
 				<?php } ?>
 			</div>
 			<?php } ?>
+			<?php if ( ($item['price'] ?? 0) - ($item['min_price'] ?? 0) > 0 ) { ?>
 			<div class="vehicle-card-discount b-radius-yaradius-8 b-yayellow bg-yawhite pe-2 d-inline-block fw-bold">
 				<div class="d-flex justify-content-between h-100">
 					<span class="c-yawhite bg-yayellow b-radius-yaradius-8 text-uppercase me-2 fw-light h-100 px-1 d-flex justify-content-center align-items-center">Выгода</span>
 					<span class="d-flex justify-content-center align-items-center">до <?= number_format($item['price']-$item['min_price'], 0, '.', ' ');?> ₽</span>
 				</div>
 			</div>
+			<?php } ?>
 			<div class="vehicle-card-status text-uppercase my-2 c-yayellow fw-bold"><?= $item['status']['name'];?></div>
 			<div class="vehicle-card-price my-2 d-flex justify-content-between align-items-end">
-				<span class="price c-yablack fw-bold"><?= number_format($item['min_price'], 0, '.', ' ');?> ₽</span>
+				<span class="price c-yablack fw-bold"><?= ($isUsedSale ? 'от ' : '');?><?= number_format($item['min_price'], 0, '.', ' ');?> ₽</span>
 				<?php if ( $item['min_price'] < $item['price'] ) { ?>
 				<span class="fw-light c-yadarkgray text-decoration-line-through mb-1"><?= number_format($item['price'], 0, '.', ' ');?> ₽</span>
 				<?php } ?>
