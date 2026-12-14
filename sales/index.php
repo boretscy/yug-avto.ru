@@ -71,10 +71,10 @@ $docRoot = $_SERVER['DOCUMENT_ROOT'];
                 <div class="col-12 col-lg-4 d-flex flex-column gap-3">
                     <div class="sales-adv-card sales-adv-card--row sales-adv-card--clickable flex-fill" data-remodal-target="tradein" role="button" tabindex="0">
                         <div class="sales-adv-card__icon-wrap">
-                            <img src="<?= $tplPath; ?>/assets/images/sales/tradein.png" alt="Trade-in в Вашу пользу" class="sales-adv-card__icon" loading="lazy">
+                            <img src="<?= $tplPath; ?>/assets/images/sales/tradein.png" alt="Трейд-ин в Вашу пользу" class="sales-adv-card__icon" loading="lazy">
                         </div>
                         <div class="sales-adv-card__body">
-                            <div class="sales-adv-card__title">TRADE-IN<br class="d-none d-lg-inline"> В ВАШУ ПОЛЬЗУ</div>
+                            <div class="sales-adv-card__title">ТРЕЙД-ИН<br class="d-none d-lg-inline"> В ВАШУ ПОЛЬЗУ</div>
                             <div class="sales-adv-card__text">на особых условиях</div>
                         </div>
                     </div>
