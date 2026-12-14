@@ -49,6 +49,7 @@ export const salesStore = reactive({
     dealershipsLoaded: false,
     dsBrand: '',
     dsCity: '',
+    dsSalon: '',
 });
 
 export async function loadCombinedTotal() {
@@ -192,6 +193,7 @@ export async function loadVehicles(append = false) {
 // Синхронизация: Витрина -> Dealerships
 export function syncVitrineToDealerships() {
     salesStore.dsBrand = salesStore.brand || '';
+    salesStore.dsSalon = '';
     if (!salesStore.city) {
         salesStore.dsCity = '';
     } else if (salesStore.city !== 'Краснодар') {
@@ -201,6 +203,22 @@ export function syncVitrineToDealerships() {
             salesStore.dsCity = 'Краснодар';
         }
     }
+}
+
+// Смена типа авто (Новые / С пробегом) из блока Dealerships
+export async function switchTypeFromDealerships(newType) {
+    if (salesStore.type === newType) return;
+    salesStore.type = newType;
+    salesStore.city = '';
+    salesStore.brand = '';
+    salesStore.model = '';
+    salesStore.dsCity = '';
+    salesStore.dsBrand = '';
+    salesStore.dsSalon = '';
+    salesStore.priceFrom = 0;
+    salesStore.priceTo = 15000000;
+    await loadFilterData();
+    await loadVehicles(false);
 }
 
 // Синхронизация: Dealerships -> Витрина (сброс остальных фильтров)

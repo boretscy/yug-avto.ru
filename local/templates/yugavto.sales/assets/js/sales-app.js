@@ -1,7 +1,7 @@
 import { createApp } from './lib/vue.esm-browser.prod.js';
-import { loadCombinedTotal, loadDealerships, loadFilterData, loadVehicles } from './sales-store.js?v=20261214-2';
-import { SalesCisApp } from './sales-cis.js?v=20261214-2';
-import { SalesDealershipsApp } from './sales-dealerships.js?v=20261214-2';
+import { loadCombinedTotal, loadDealerships, loadFilterData, loadVehicles } from './sales-store.js?v=20261214-3';
+import { SalesCisApp } from './sales-cis.js?v=20261214-3';
+import { SalesDealershipsApp } from './sales-dealerships.js?v=20261214-3';
 
 async function bootstrapSalesApps() {
     const cisEl = document.getElementById('sales-cis-app');

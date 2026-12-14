@@ -637,9 +637,16 @@ body.sales-body {
 }
 .sales-badge-hint {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
     cursor: pointer;
-    padding: 0 2px;
+    margin-left: 3px;
+}
+.sales-badge-hint__icon {
+    display: block;
+    width: 13px;
+    height: 13px;
 }
 .sales-badge-hint__popup {
     display: none;
@@ -909,10 +916,34 @@ form .form-check-input:focus {
     color: #f04124 !important;
 }
 
-/* Dealerships & Rounded Map Balloon */
+/* Dealerships (3 dropdowns + map + floating card overlay) */
+.sales-ds-filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+.sales-ds-map-wrap {
+    position: relative;
+}
+.sales-ds-card {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    bottom: 20px;
+    width: 340px;
+    max-width: calc(100% - 40px);
+    background: var(--sales-white);
+    border-radius: 20px;
+    padding: 28px 24px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
 .sales-dealership-map {
     width: 100%;
-    height: 360px;
+    height: 480px;
     border-radius: var(--sales-radius-md);
     overflow: hidden;
     background: #EAECEF;
@@ -1218,8 +1249,20 @@ form .form-check-input:focus {
     .sales-inline-form__btn {
         width: 100%;
     }
+    .sales-ds-filters {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .sales-ds-card {
+        position: static;
+        width: 100%;
+        max-width: none;
+        padding: 0 0 20px;
+        border-radius: 0;
+        box-shadow: none;
+    }
     .sales-dealership-map {
-        height: 280px;
+        height: 360px;
     }
     .sales-modal,
     .sales-brands-modal {
