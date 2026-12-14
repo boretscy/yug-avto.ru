@@ -1,4 +1,4 @@
-import { computed, onMounted, ref, watch } from './lib/vue.esm-browser.prod.js';
+import { computed, nextTick, onMounted, ref, watch } from './lib/vue.esm-browser.prod.js';
 import {
     SALES_CONFIG,
     salesStore,
@@ -26,9 +26,27 @@ function loadYmapsScript() {
 export const SalesDealershipsApp = {
     components: { SalesDropdown },
     setup() {
+        const rootEl = ref(null);
         const mapEl = ref(null);
         let ymap = null;
         let placemarksCollection = null;
+
+        async function withPreservedScroll(action) {
+            const prevTop = rootEl.value ? rootEl.value.getBoundingClientRect().top : null;
+            await action();
+            if (prevTop !== null && rootEl.value) {
+                await nextTick();
+                const adjust = () => {
+                    if (!rootEl.value) return;
+                    const delta = rootEl.value.getBoundingClientRect().top - prevTop;
+                    if (Math.abs(delta) > 1) {
+                        window.scrollBy(0, delta);
+                    }
+                };
+                adjust();
+                requestAnimationFrame(adjust);
+            }
+        }
 
         // Все активные ДЦ из Go API для текущего типа авто (без сужения по выбранным городам)
         const validDealerships = computed(() => {
@@ -139,45 +157,53 @@ export const SalesDealershipsApp = {
         }
 
         async function onTypeSwitch(newType) {
-            await switchTypeFromDealerships(newType);
-            renderMap();
+            await withPreservedScroll(async () => {
+                await switchTypeFromDealerships(newType);
+                renderMap();
+            });
         }
 
         async function onCityChange() {
-            if (salesStore.dsBrand && !brandOptions.value.some((b) => b.value === salesStore.dsBrand)) {
-                salesStore.dsBrand = '';
-            }
-            salesStore.dsSalon = '';
-            if (salesStore.dsCities.length <= 1) {
-                autoSelectSingles();
-            }
-            await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCities);
-            renderMap();
+            await withPreservedScroll(async () => {
+                if (salesStore.dsBrand && !brandOptions.value.some((b) => b.value === salesStore.dsBrand)) {
+                    salesStore.dsBrand = '';
+                }
+                salesStore.dsSalon = '';
+                if (salesStore.dsCities.length <= 1) {
+                    autoSelectSingles();
+                }
+                await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCities);
+                renderMap();
+            });
         }
 
         async function onBrandChange() {
-            const allowedCities = new Set(cityOptions.value.filter((c) => c.value !== '').map((c) => c.value));
-            if (salesStore.dsCities.length > 0) {
-                salesStore.dsCities = salesStore.dsCities.filter((c) => allowedCities.has(c));
-            }
-            salesStore.dsSalon = '';
-            autoSelectSingles();
-            await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCities);
-            renderMap();
+            await withPreservedScroll(async () => {
+                const allowedCities = new Set(cityOptions.value.filter((c) => c.value !== '').map((c) => c.value));
+                if (salesStore.dsCities.length > 0) {
+                    salesStore.dsCities = salesStore.dsCities.filter((c) => allowedCities.has(c));
+                }
+                salesStore.dsSalon = '';
+                autoSelectSingles();
+                await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCities);
+                renderMap();
+            });
         }
 
         async function onSalonChange() {
-            if (salesStore.dsSalon) {
-                const found = validDealerships.value.find(
-                    (d) => String(d.code) === String(salesStore.dsSalon)
-                );
-                if (found) {
-                    salesStore.dsCities = found.city ? [found.city] : [];
-                    salesStore.dsBrand = found.brand_code || '';
+            await withPreservedScroll(async () => {
+                if (salesStore.dsSalon) {
+                    const found = validDealerships.value.find(
+                        (d) => String(d.code) === String(salesStore.dsSalon)
+                    );
+                    if (found) {
+                        salesStore.dsCities = found.city ? [found.city] : [];
+                        salesStore.dsBrand = found.brand_code || '';
+                    }
+                    await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCities);
                 }
-                await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCities);
-            }
-            renderMap();
+                renderMap();
+            });
         }
 
         function clearSelectedSalon() {
@@ -187,11 +213,13 @@ export const SalesDealershipsApp = {
 
         async function selectDealershipFromMap(d) {
             if (!d) return;
-            salesStore.dsSalon = String(d.code);
-            salesStore.dsCities = d.city ? [d.city] : [];
-            salesStore.dsBrand = d.brand_code || '';
-            await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCities);
-            renderMap();
+            await withPreservedScroll(async () => {
+                salesStore.dsSalon = String(d.code);
+                salesStore.dsCities = d.city ? [d.city] : [];
+                salesStore.dsBrand = d.brand_code || '';
+                await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCities);
+                renderMap();
+            });
         }
 
         function renderMap() {
@@ -317,6 +345,7 @@ export const SalesDealershipsApp = {
 
         return {
             store: salesStore,
+            rootEl,
             mapEl,
             cityOptions,
             brandOptions,
@@ -333,7 +362,7 @@ export const SalesDealershipsApp = {
     },
     template: `
     <div class="container">
-        <div class="sales-dealerships-box">
+        <div ref="rootEl" class="sales-dealerships-box">
             <!-- Header + New/Used Switch -->
             <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4">
                 <h2 class="sales-block-title">Наши адреса</h2>
