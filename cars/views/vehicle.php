@@ -23,7 +23,7 @@
                             </ul>
                         </div>
                         <div class="col-md-5 col-xl-2 text-md-end">
-                            <div class="h3 fw-bold my-1 <?= (($data['price']-$data['min_price']==0)?'vehicle-title-price':'');?>" role="min-price">
+                            <div class="h3 fw-bold my-1 text-nowrap <?= (($data['price']-$data['min_price']==0)?'vehicle-title-price':'');?>" role="min-price">
                                 <?= (!empty($data['_used_sale']) ? 'от ' : '');?><?= number_format($data['min_price'], 0, '.', ' ');?> ₽
                             </div>
                             <?php if ( $data['price'] - $data['min_price'] > 0 ) { ?>
