@@ -3,7 +3,8 @@ import {
     SALES_CONFIG,
     salesStore,
     applyDealershipFilterToVitrine,
-} from './sales-store.js?v=20261214-2';
+    switchTypeFromDealerships,
+} from './sales-store.js?v=20261214-3';
 import { SalesDropdown } from './sales-dropdown.js?v=20261213-4';
 
 let ymapsPromise = null;
@@ -29,7 +30,7 @@ export const SalesDealershipsApp = {
         let ymap = null;
         let placemarksCollection = null;
 
-        // Только актуальные ДЦ, в которых реально есть авто в текущей витрине
+        // Только актуальные ДЦ из Go API, в которых есть авто в текущей витрине
         const validDealerships = computed(() => {
             const activeCodes = new Set(salesStore.activeDealershipCodes || []);
             const activeBrands = new Set((salesStore.brands || []).map((b) => b.code));
@@ -39,6 +40,18 @@ export const SalesDealershipsApp = {
                 if (activeBrands.size > 0 && d.brand_code && !activeBrands.has(d.brand_code)) return false;
                 return true;
             });
+        });
+
+        const cityOptions = computed(() => {
+            const set = new Set();
+            validDealerships.value.forEach((d) => {
+                if (salesStore.dsBrand && d.brand_code !== salesStore.dsBrand) return;
+                if (d.city) set.add(d.city);
+            });
+            const list = Array.from(set)
+                .sort((a, b) => a.localeCompare(b, 'ru'))
+                .map((c) => ({ value: c, label: c }));
+            return [{ value: '', label: 'Город (Все)' }, ...list];
         });
 
         const brandOptions = computed(() => {
@@ -55,44 +68,53 @@ export const SalesDealershipsApp = {
             return [{ value: '', label: 'Марка (Все)' }, ...list];
         });
 
-        const cityOptions = computed(() => {
-            const set = new Set();
-            validDealerships.value.forEach((d) => {
-                if (salesStore.dsBrand && d.brand_code !== salesStore.dsBrand) return;
-                if (d.city) set.add(d.city);
+        const filteredSalons = computed(() => {
+            return validDealerships.value.filter((d) => {
+                if (salesStore.dsCity && d.city !== salesStore.dsCity) return false;
+                if (salesStore.dsBrand && d.brand_code !== salesStore.dsBrand) return false;
+                return true;
             });
-            const list = Array.from(set)
-                .sort((a, b) => a.localeCompare(b, 'ru'))
-                .map((c) => ({ value: c, label: c }));
-            return [{ value: '', label: 'Город (Все)' }, ...list];
+        });
+
+        const salonOptions = computed(() => {
+            const list = [...filteredSalons.value]
+                .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'))
+                .map((d) => ({ value: String(d.code), label: d.name }));
+            return [{ value: '', label: 'Автосалон (Все)' }, ...list];
         });
 
         const selectedDealership = computed(() => {
-            if (!salesStore.dsBrand || !salesStore.dsCity) return null;
-            return (
-                validDealerships.value.find(
-                    (d) => d.brand_code === salesStore.dsBrand && d.city === salesStore.dsCity
-                ) || null
-            );
+            if (salesStore.dsSalon) {
+                return (
+                    validDealerships.value.find((d) => String(d.code) === String(salesStore.dsSalon)) ||
+                    null
+                );
+            }
+            return null;
         });
 
         function autoSelectSingles() {
             const brands = brandOptions.value.filter((o) => o.value !== '');
             const cities = cityOptions.value.filter((o) => o.value !== '');
-            if (salesStore.dsCity && !salesStore.dsBrand && brands.length === 1) {
+            const salons = filteredSalons.value;
+
+            if (salesStore.dsCity && !salesStore.dsBrand && brands.length === 1 && salons.length === 1) {
                 salesStore.dsBrand = brands[0].value;
+                salesStore.dsSalon = String(salons[0].code);
+                return;
             }
-            if (salesStore.dsBrand && !salesStore.dsCity && cities.length === 1) {
+            if (salesStore.dsBrand && !salesStore.dsCity && cities.length === 1 && salons.length === 1) {
                 salesStore.dsCity = cities[0].value;
+                salesStore.dsSalon = String(salons[0].code);
+                return;
+            }
+            if (salesStore.dsCity && salesStore.dsBrand && !salesStore.dsSalon && salons.length === 1) {
+                salesStore.dsSalon = String(salons[0].code);
             }
         }
 
-        async function onBrandChange() {
-            if (salesStore.dsCity && !cityOptions.value.some((c) => c.value === salesStore.dsCity)) {
-                salesStore.dsCity = '';
-            }
-            autoSelectSingles();
-            await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCity);
+        async function onTypeSwitch(newType) {
+            await switchTypeFromDealerships(newType);
             renderMap();
         }
 
@@ -100,7 +122,41 @@ export const SalesDealershipsApp = {
             if (salesStore.dsBrand && !brandOptions.value.some((b) => b.value === salesStore.dsBrand)) {
                 salesStore.dsBrand = '';
             }
+            salesStore.dsSalon = '';
             autoSelectSingles();
+            await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCity);
+            renderMap();
+        }
+
+        async function onBrandChange() {
+            if (salesStore.dsCity && !cityOptions.value.some((c) => c.value === salesStore.dsCity)) {
+                salesStore.dsCity = '';
+            }
+            salesStore.dsSalon = '';
+            autoSelectSingles();
+            await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCity);
+            renderMap();
+        }
+
+        async function onSalonChange() {
+            if (salesStore.dsSalon) {
+                const found = validDealerships.value.find(
+                    (d) => String(d.code) === String(salesStore.dsSalon)
+                );
+                if (found) {
+                    salesStore.dsCity = found.city || '';
+                    salesStore.dsBrand = found.brand_code || '';
+                }
+            }
+            await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCity);
+            renderMap();
+        }
+
+        async function selectDealershipFromMap(d) {
+            if (!d) return;
+            salesStore.dsSalon = String(d.code);
+            salesStore.dsCity = d.city || '';
+            salesStore.dsBrand = d.brand_code || '';
             await applyDealershipFilterToVitrine(salesStore.dsBrand, salesStore.dsCity);
             renderMap();
         }
@@ -114,7 +170,7 @@ export const SalesDealershipsApp = {
 
             const list = selectedDealership.value
                 ? [selectedDealership.value]
-                : validDealerships.value;
+                : filteredSalons.value;
 
             list.forEach((d) => {
                 const lat = parseFloat(d.coords_lat);
@@ -123,16 +179,19 @@ export const SalesDealershipsApp = {
 
                 const pm = new window.ymaps.Placemark(
                     [lat, lon],
-                    {
-                        balloonContentBody: `<div class="sales-map-balloon"><div class="sales-map-balloon__title">${d.name}</div><div>${d.address}</div><div>${formatPhone(d.phone)}</div><div>${d.work_time}</div></div>`,
-                    },
+                    { hintContent: d.name },
                     {
                         iconLayout: 'default#image',
                         iconImageHref: SALES_CONFIG.placemarkIcon,
                         iconImageSize: [34, 44],
                         iconImageOffset: [-17, -44],
+                        hasBalloon: false,
+                        openBalloonOnClick: false,
                     }
                 );
+                pm.events.add('click', () => {
+                    selectDealershipFromMap(d);
+                });
                 placemarksCollection.add(pm);
             });
 
@@ -140,14 +199,17 @@ export const SalesDealershipsApp = {
 
             if (selectedDealership.value) {
                 ymap.setCenter(
-                    [parseFloat(selectedDealership.value.coords_lat), parseFloat(selectedDealership.value.coords_lon)],
+                    [
+                        parseFloat(selectedDealership.value.coords_lat),
+                        parseFloat(selectedDealership.value.coords_lon),
+                    ],
                     15,
                     { duration: 300 }
                 );
             } else if (placemarksCollection.getLength() > 0) {
                 const bounds = placemarksCollection.getBounds();
                 if (bounds) {
-                    ymap.setBounds(bounds, { checkZoomRange: true, zoomMargin: 30 });
+                    ymap.setBounds(bounds, { checkZoomRange: true, zoomMargin: 36 });
                 }
             }
         }
@@ -182,7 +244,14 @@ export const SalesDealershipsApp = {
         }
 
         watch(
-            () => [salesStore.dealershipsLoaded, salesStore.activeDealershipCodes.length, salesStore.dsBrand, salesStore.dsCity],
+            () => [
+                salesStore.dealershipsLoaded,
+                salesStore.type,
+                salesStore.activeDealershipCodes.length,
+                salesStore.dsBrand,
+                salesStore.dsCity,
+                salesStore.dsSalon,
+            ],
             () => {
                 autoSelectSingles();
                 renderMap();
@@ -209,11 +278,14 @@ export const SalesDealershipsApp = {
         return {
             store: salesStore,
             mapEl,
-            brandOptions,
             cityOptions,
+            brandOptions,
+            salonOptions,
             selectedDealership,
-            onBrandChange,
+            onTypeSwitch,
             onCityChange,
+            onBrandChange,
+            onSalonChange,
             openCallbackForDealership,
             formatPhone,
         };
@@ -221,32 +293,56 @@ export const SalesDealershipsApp = {
     template: `
     <div class="container">
         <div class="sales-dealerships-box">
-            <h2 class="sales-block-title mb-4">Наши адреса</h2>
-            <div class="row g-4">
-                <div class="col-12 col-lg-5">
-                    <div class="row g-2 mb-4">
-                        <div class="col-12 col-sm-6">
-                            <SalesDropdown
-                                v-model="store.dsBrand"
-                                :options="brandOptions"
-                                placeholder="Марка (Все)"
-                                title="Марка"
-                                @change="onBrandChange"
-                            />
-                        </div>
-                        <div class="col-12 col-sm-6">
-                            <SalesDropdown
-                                v-model="store.dsCity"
-                                :options="cityOptions"
-                                placeholder="Город (Все)"
-                                title="Город"
-                                @change="onCityChange"
-                            />
-                        </div>
-                    </div>
+            <!-- Header + New/Used Switch -->
+            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4">
+                <h2 class="sales-block-title">Наши адреса</h2>
+                <div class="sales-type-switch" role="group" aria-label="Тип автомобилей">
+                    <button
+                        type="button"
+                        class="sales-type-switch__btn sales-type-switch__btn--left"
+                        :class="{ 'is-active': store.type === 'new' }"
+                        @click="onTypeSwitch('new')"
+                    >НОВЫЕ</button>
+                    <button
+                        type="button"
+                        class="sales-type-switch__btn sales-type-switch__btn--right"
+                        :class="{ 'is-active': store.type === 'used' }"
+                        @click="onTypeSwitch('used')"
+                    >С ПРОБЕГОМ</button>
+                </div>
+            </div>
 
-                    <div v-if="selectedDealership" class="sales-dealership-info">
-                        <div class="sales-dealership-info__name">{{ selectedDealership.name }}</div>
+            <!-- 3 Dropdowns -->
+            <div class="sales-ds-filters mb-4">
+                <SalesDropdown
+                    v-model="store.dsCity"
+                    :options="cityOptions"
+                    placeholder="Город (Все)"
+                    title="Город"
+                    @change="onCityChange"
+                />
+                <SalesDropdown
+                    v-model="store.dsBrand"
+                    :options="brandOptions"
+                    placeholder="Марка (Все)"
+                    title="Марка"
+                    @change="onBrandChange"
+                />
+                <SalesDropdown
+                    v-model="store.dsSalon"
+                    :options="salonOptions"
+                    placeholder="Автосалон (Все)"
+                    title="Автосалон"
+                    @change="onSalonChange"
+                />
+            </div>
+
+            <!-- Map + Floating Card (PC overlay left / Mobile above map) -->
+            <div class="sales-ds-map-wrap">
+                <div v-if="selectedDealership" class="sales-ds-card d-flex flex-column justify-content-between">
+                    <div class="sales-dealership-info__name mb-0">{{ selectedDealership.name }}</div>
+
+                    <div class="sales-ds-card__details">
                         <div class="sales-dealership-info__row" v-if="selectedDealership.address">
                             <img src="/local/templates/yugavto.sales/assets/images/sales/icon-dealerships-map-marker.svg" alt="" width="16" height="16">
                             <span>{{ selectedDealership.address }}</span>
@@ -257,11 +353,13 @@ export const SalesDealershipsApp = {
                                 {{ formatPhone(selectedDealership.phone) }}
                             </a>
                         </div>
-                        <div class="sales-dealership-info__row">
+                        <div class="sales-dealership-info__row mb-0">
                             <img src="/local/templates/yugavto.sales/assets/images/sales/icon-dealerships-clock.svg" alt="" width="16" height="16">
                             <span>{{ selectedDealership.work_time }}</span>
                         </div>
+                    </div>
 
+                    <div class="sales-ds-card__footer">
                         <a
                             :href="'https://yandex.ru/maps/?rtext=~' + selectedDealership.coords_lat + ',' + selectedDealership.coords_lon"
                             target="_blank"
@@ -270,18 +368,15 @@ export const SalesDealershipsApp = {
                         >
                             ПОСТРОИТЬ МАРШРУТ &gt;
                         </a>
-
                         <div>
-                            <button type="button" class="btn sales-btn-yellow" @click="openCallbackForDealership(selectedDealership)">
+                            <button type="button" class="btn sales-btn-yellow w-100" @click="openCallbackForDealership(selectedDealership)">
                                 ЗАКАЗАТЬ ЗВОНОК
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-12 col-lg-7">
-                    <div ref="mapEl" class="sales-dealership-map"></div>
-                </div>
+                <div ref="mapEl" class="sales-dealership-map"></div>
             </div>
         </div>
     </div>

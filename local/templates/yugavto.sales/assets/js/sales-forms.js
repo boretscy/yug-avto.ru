@@ -71,7 +71,10 @@
         }
 
         if (consentInput && !consentInput.checked) {
+            consentInput.classList.add('is-invalid');
             valid = false;
+        } else if (consentInput) {
+            consentInput.classList.remove('is-invalid');
         }
 
         if (!valid) return;
@@ -183,6 +186,12 @@
         initCookieNotice();
         document.querySelectorAll('form[data-sales-form="1"]').forEach(function (form) {
             form.addEventListener('submit', handleFormSubmit);
+            var cb = form.querySelector('input[name="CONSENT"]');
+            if (cb) {
+                cb.addEventListener('change', function () {
+                    if (cb.checked) cb.classList.remove('is-invalid');
+                });
+            }
         });
 
         if (window.jQuery) {
