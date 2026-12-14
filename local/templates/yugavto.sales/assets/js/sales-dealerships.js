@@ -4,7 +4,7 @@ import {
     salesStore,
     applyDealershipFilterToVitrine,
     switchTypeFromDealerships,
-} from './sales-store.js?v=20261214-5';
+} from './sales-store.js?v=20261214-7';
 import { SalesDropdown } from './sales-dropdown.js?v=20261214-5';
 
 let ymapsPromise = null;

@@ -161,8 +161,11 @@ export async function loadFilterData() {
 
         const priceRange = (data && data.ranges && data.ranges.price) || (data && data.price) || (dropLists && dropLists.price);
         if (priceRange && priceRange.min !== undefined && priceRange.max !== undefined) {
-            const minVal = Math.floor(Number(priceRange.min) || 0);
-            const maxVal = Math.ceil(Number(priceRange.max) || 0);
+            const isUsed = salesStore.type === 'used';
+            const rawMin = Math.floor(Number(priceRange.min) || 0);
+            const rawMax = Math.ceil(Number(priceRange.max) || 0);
+            const minVal = isUsed ? Math.max(0, rawMin - Math.round((rawMin * 0.1) / 100) * 100) : rawMin;
+            const maxVal = isUsed ? Math.max(0, rawMax - Math.round((rawMax * 0.1) / 100) * 100) : rawMax;
             if (maxVal > 0) {
                 salesStore.priceMinBound = minVal;
                 salesStore.priceMaxBound = maxVal;
@@ -203,10 +206,16 @@ export async function loadVehicles(append = false) {
     if (salesStore.brand) params.set('brand', salesStore.brand);
     if (salesStore.model) params.set('model', salesStore.model);
     if (salesStore.priceFrom > salesStore.priceMinBound) {
-        params.set('price_from', String(salesStore.priceFrom));
+        const apiPriceFrom = salesStore.type === 'used'
+            ? Math.floor(salesStore.priceFrom / 0.9)
+            : salesStore.priceFrom;
+        params.set('price_from', String(apiPriceFrom));
     }
     if (salesStore.priceTo > 0 && salesStore.priceTo < salesStore.priceMaxBound) {
-        params.set('price_to', String(salesStore.priceTo));
+        const apiPriceTo = salesStore.type === 'used'
+            ? Math.ceil(salesStore.priceTo / 0.9)
+            : salesStore.priceTo;
+        params.set('price_to', String(apiPriceTo));
     }
 
     try {

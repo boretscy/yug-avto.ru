@@ -1,4 +1,5 @@
 <?php
+$item = YAppShowroom::applyUsedSaleDiscount($item);
 $carBrand = $item['brand']['name'] ?? '';
 $carModel = $item['model']['name'] ?? '';
 $carYear = $item['year'] ?? '';
@@ -76,7 +77,7 @@ $carImgText = $carBrand . ' ' . $carModel;
 			<div class="vehicle-card-status text-uppercase my-2 <?= (($item['status']['id']==1)?'c-yayellow':'c-yadarkgray');?> fw-bold"><?= $item['status']['name'];?></div>
 		</div>
 		<div class="vehicle-card-price my-2 d-flex justify-content-between align-items-end">
-			<span class="price c-yablack fw-bold"><?= number_format($item['min_price'], 0, '.', ' ');?> ₽</span>
+			<span class="price c-yablack fw-bold"><?= (!empty($item['_used_sale']) ? 'от ' : '');?><?= number_format($item['min_price'], 0, '.', ' ');?> ₽</span>
 			<?php if ( $item['min_price'] < $item['price'] ) { ?>
 			<span class="fw-light c-yadarkgray text-decoration-line-through mb-1"><?= number_format($item['price'], 0, '.', ' ');?> ₽</span>
 			<?php } ?>
