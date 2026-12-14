@@ -623,7 +623,7 @@ body.sales-body {
 .sales-car-card__img-wrap {
     position: relative;
     border-radius: var(--sales-radius-sm);
-    overflow: hidden;
+    overflow: visible;
     aspect-ratio: 4 / 3;
     background: #F4F5F7;
     margin-bottom: 12px;
@@ -632,6 +632,38 @@ body.sales-body {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: var(--sales-radius-sm);
+    display: block;
+}
+.sales-badge-hint {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+    padding: 0 2px;
+}
+.sales-badge-hint__popup {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: calc(100% + 10px);
+    width: 260px;
+    padding: 12px 14px;
+    background: var(--sales-white);
+    color: var(--sales-dark);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    border-radius: 12px;
+    border: 1px solid #E5E8EE;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    z-index: 35;
+    text-align: left;
+    text-transform: none;
+    pointer-events: none;
+}
+.sales-badge-hint:hover .sales-badge-hint__popup,
+.sales-badge-hint:focus .sales-badge-hint__popup {
+    display: block;
 }
 .sales-car-card__badge {
     position: absolute;

@@ -18,7 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 // Список получателей (для расширения достаточно добавить адреса в массив)
 $recipients = [
-    'anton.boreckiy@yug-avto.ru',
+    'callcenter@yug-avto.ru',
+    'natalya.kobeleva@yug-avto.ru',
 ];
 
 $name = isset($_POST['NAME']) ? trim((string)$_POST['NAME']) : '';

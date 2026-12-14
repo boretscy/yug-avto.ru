@@ -1,6 +1,6 @@
 import { createApp } from './lib/vue.esm-browser.prod.js';
 import { loadDealerships, loadFilterData, loadVehicles } from './sales-store.js';
-import { SalesCisApp } from './sales-cis.js?v=20261213-4';
+import { SalesCisApp } from './sales-cis.js?v=20261214';
 import { SalesDealershipsApp } from './sales-dealerships.js?v=20261213-4';
 
 async function bootstrapSalesApps() {
