@@ -445,7 +445,8 @@ if (typeof window !== 'undefined') {
         navigation: { nextEl: '.swiper-main-stories-button-next', prevEl: '.swiper-main-stories-button-prev' },
         slidesPerView: 1,
         spaceBetween: 24,
-        autoplay: { delay: 5000 },
+        // Временно отключена автопрокрутка сторис
+        // autoplay: { delay: 5000 },
         loop: true
     });
 
@@ -453,8 +454,9 @@ if (typeof window !== 'undefined') {
         pagination: { el: ".swiper-pagination", type: "fraction" },
         navigation: { nextEl: '.swiper-main-stories-button-next-mobile', prevEl: '.swiper-main-stories-button-prev-mobile' },
         slidesPerView: 1,
-        spaceBetween: 24,
-        autoplay: { delay: 5000 }
+        spaceBetween: 24
+        // Временно отключена автопрокрутка сторис
+        // , autoplay: { delay: 5000 }
     });
 
     window.YAPP.SwiperMainStoriesM.VIEWED = JSON.parse(localStorage.getItem('STORIES') || '[]');
