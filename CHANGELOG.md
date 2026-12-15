@@ -1,5 +1,6 @@
 ## [2026-12-15]
 ### Changed
+- **Sales2026 (`local/templates/yugavto.sales/assets/css/app.css`):** увеличена высота баннера `.sales-banner` до `800px` на экранах шире `1920px` (`@media (min-width: 1921px)`).
 - **Сторис на главной (`local/templates/yugavto.theme.2025/components/bitrix/news.list/main.filter/script.js`):** временно отключена автопрокрутка (`autoplay`) для ПК (`SwiperMainStories`) и мобильной (`SwiperMainStoriesM`) версий слайдера сторис.
 
 ## [2026-12-14]
