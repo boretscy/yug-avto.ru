@@ -169,7 +169,7 @@ body.sales-body {
     background-color: var(--sales-yellow);
 }
 
-/* Banner (PC 600px, Mobile 532px) */
+/* Banner (PC 600px, >1920px 800px, Mobile 532px) */
 .sales-banner {
     position: relative;
     height: 600px;
@@ -178,6 +178,11 @@ body.sales-body {
     background-color: #02122A;
     color: #FFFFFF;
     overflow: hidden;
+}
+@media (min-width: 1921px) {
+    .sales-banner {
+        height: 800px;
+    }
 }
 .sales-banner__bg {
     position: absolute;
