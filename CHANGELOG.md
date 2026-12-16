@@ -1,4 +1,7 @@
 ## [2026-12-16]
+### Changed
+- **Детальная страница авто (`cars/views/vehicle/vehicle.php`):** для кредитных пунктов в дисклеймере и списке выгод добавлена приписка `(Оценивайте свои финансовые возможности и риски)`.
+
 ### Added
 - **Sales2026 — лог заявок и защищённый API для аналитического агента (`sales/api/logger.php`, `sales/api/send.php`, `sales/api/logs.php`, `local/templates/yugavto.sales/assets/js/sales-forms.js`):**
   - Добавлено ежедневное логирование заявок лендинга `/sales/` в JSON-файлы (`dd.mm.yyyy/leads.json` + автообновляемые симлинки `today/` и `yesterday/` по таймзоне `Europe/Moscow`) строго вне web-root и вне Git (`/var/www/admin/data/sales_logs/`).
