@@ -14,6 +14,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, private');
 header('Pragma: no-cache');
 header('X-Robots-Tag: noindex, nofollow');
+header('Referrer-Policy: no-referrer');
 
 require_once __DIR__ . '/logger.php';
 sales_logs_init_timezone();
@@ -74,6 +75,8 @@ $authHeader = sales_logs_get_auth_header();
 $providedToken = '';
 if (preg_match('/^\s*Bearer\s+(.+?)\s*$/i', $authHeader, $matches)) {
     $providedToken = $matches[1];
+} elseif (isset($_GET['token']) && is_string($_GET['token'])) {
+    $providedToken = trim($_GET['token']);
 }
 
 if ($providedToken === '' || !hash_equals($expectedToken, $providedToken)) {
@@ -82,6 +85,8 @@ if ($providedToken === '' || !hash_equals($expectedToken, $providedToken)) {
     echo json_encode(['status' => 'error', 'message' => 'Unauthorized'], JSON_UNESCAPED_UNICODE);
     exit;
 }
+
+$isDownload = isset($_GET['download']) && ((string)$_GET['download'] === '1' || strtolower((string)$_GET['download']) === 'true');
 
 // 2. Актуализируем симлинки today/ и yesterday/ на диске
 sales_logs_sync_symlinks(sales_logs_base_dir());
@@ -178,6 +183,10 @@ if ($period === 'all') {
         }
     }
 
+    if ($isDownload) {
+        header('Content-Disposition: attachment; filename="sales_leads_all.json"');
+    }
+
     echo json_encode([
         'status' => 'ok',
         'period' => 'all',
@@ -224,5 +233,10 @@ $response = array_merge([
     'status' => 'ok',
     'folder' => $folderLabel,
 ], $dayPayload);
+
+if ($isDownload) {
+    $safeDate = preg_replace('/[^0-9.\-]/', '', $targetDate);
+    header('Content-Disposition: attachment; filename="sales_leads_' . $safeDate . '.json"');
+}
 
 echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
