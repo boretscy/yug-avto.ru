@@ -10,6 +10,9 @@ if (isset($_GET['debug']) && (int)$_GET['debug'] === 1) {
 
 header('Content-Type: application/json; charset=utf-8');
 
+require_once __DIR__ . '/logger.php';
+sales_logs_init_timezone();
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
@@ -26,12 +29,15 @@ $name = isset($_POST['NAME']) ? trim((string)$_POST['NAME']) : '';
 $phone = isset($_POST['PHONE']) ? trim((string)$_POST['PHONE']) : '';
 $consent = isset($_POST['CONSENT']) ? trim((string)$_POST['CONSENT']) : '';
 $formName = isset($_POST['FORM_NAME']) ? trim((string)$_POST['FORM_NAME']) : 'Заявка с лендинга Sales2026';
+$formGoal = isset($_POST['FORM_GOAL']) ? trim((string)$_POST['FORM_GOAL']) : '';
 $carName = isset($_POST['CAR_NAME']) ? trim((string)$_POST['CAR_NAME']) : '';
 $carId = isset($_POST['CAR_ID']) ? trim((string)$_POST['CAR_ID']) : '';
 $carVin = isset($_POST['CAR_VIN']) ? trim((string)$_POST['CAR_VIN']) : '';
 $carPrice = isset($_POST['CAR_PRICE']) ? trim((string)$_POST['CAR_PRICE']) : '';
 $dealership = isset($_POST['DEALERSHIP']) ? trim((string)$_POST['DEALERSHIP']) : '';
 $pageUrl = isset($_POST['PAGE_URL']) ? trim((string)$_POST['PAGE_URL']) : (string)($_SERVER['HTTP_REFERER'] ?? '');
+$referrer = isset($_POST['REFERRER']) ? trim((string)$_POST['REFERRER']) : '';
+$utm = sales_logs_extract_utm($_POST, $pageUrl);
 
 $phoneDigits = preg_replace('/\D+/', '', $phone);
 if ($name === '' || strlen($phoneDigits) < 10 || $consent === '') {
@@ -76,6 +82,41 @@ $headers = [
 ];
 
 $sent = @mail(implode(', ', $recipients), $encodedSubject, $body, implode("\r\n", $headers));
+
+try {
+    $hasCar = ($carName !== '' || $carId !== '' || $carVin !== '' || $carPrice !== '');
+    $clientIp = (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '');
+    if (strpos($clientIp, ',') !== false) {
+        $clientIp = trim(explode(',', $clientIp)[0]);
+    }
+
+    sales_logs_append_lead([
+        'form_name' => $formName,
+        'form_goal' => ($formGoal !== '') ? $formGoal : null,
+        'contact' => [
+            'name' => $name,
+            'phone' => $phone,
+            'phone_digits' => $phoneDigits,
+        ],
+        'car' => $hasCar ? [
+            'name' => ($carName !== '') ? $carName : null,
+            'id' => ($carId !== '') ? $carId : null,
+            'vin' => ($carVin !== '') ? $carVin : null,
+            'price' => ($carPrice !== '') ? $carPrice : null,
+        ] : null,
+        'dealership' => ($dealership !== '') ? $dealership : null,
+        'page_url' => ($pageUrl !== '') ? $pageUrl : null,
+        'referrer' => ($referrer !== '') ? $referrer : null,
+        'utm' => $utm,
+        'meta' => [
+            'ip' => ($clientIp !== '') ? $clientIp : null,
+            'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? (string)$_SERVER['HTTP_USER_AGENT'] : null,
+            'mail_sent' => (bool)$sent,
+        ],
+    ]);
+} catch (Throwable $e) {
+    // Ошибка логирования не должна прерывать ответ пользователю
+}
 
 if ($sent) {
     echo json_encode(['status' => 'success']);

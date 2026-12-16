@@ -85,6 +85,15 @@
 
         var formData = new FormData(form);
         formData.append('PAGE_URL', window.location.href);
+        if (form.dataset.goal) {
+            formData.append('FORM_GOAL', form.dataset.goal);
+        }
+        var tracking = getStoredTracking();
+        Object.keys(tracking).forEach(function (key) {
+            if (tracking[key]) {
+                formData.append(key, tracking[key]);
+            }
+        });
 
         var parent = form.parentElement;
         var successEl = parent ? parent.querySelector('[data-role="form-success"]') : null;
@@ -161,8 +170,73 @@
         return matches ? decodeURIComponent(matches[1]) : undefined;
     }
 
-    function setCookie(name, value) {
-        document.cookie = encodeURIComponent(name) + '=' + encodeURIComponent(value) + '; path=/; max-age=' + (3600 * 24 * 365);
+    function setCookie(name, value, maxAgeSeconds) {
+        var ttl = typeof maxAgeSeconds === 'number' ? maxAgeSeconds : (3600 * 24 * 365);
+        document.cookie = encodeURIComponent(name) + '=' + encodeURIComponent(value) + '; path=/; SameSite=Lax; max-age=' + ttl;
+    }
+
+    var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid', 'gclid'];
+    var UTM_STORAGE_KEY = 'sales_utm_tracking_v1';
+
+    function captureTrackingParams() {
+        var params = new URLSearchParams(window.location.search || '');
+        var incoming = {};
+        var hasIncomingUtm = false;
+
+        UTM_KEYS.forEach(function (key) {
+            var val = params.get(key);
+            if (val && val.trim()) {
+                incoming[key] = val.trim();
+                hasIncomingUtm = true;
+            }
+        });
+
+        var stored = getStoredTracking();
+
+        if (hasIncomingUtm) {
+            var next = {};
+            UTM_KEYS.forEach(function (key) {
+                if (incoming[key]) next[key] = incoming[key];
+            });
+            if (document.referrer && document.referrer.indexOf(window.location.origin) !== 0) {
+                next.REFERRER = document.referrer;
+            } else if (stored.REFERRER) {
+                next.REFERRER = stored.REFERRER;
+            }
+            saveTracking(next);
+        } else if (!stored.REFERRER && document.referrer && document.referrer.indexOf(window.location.origin) !== 0) {
+            stored.REFERRER = document.referrer;
+            saveTracking(stored);
+        }
+    }
+
+    function saveTracking(obj) {
+        try {
+            var serialized = JSON.stringify(obj);
+            try {
+                window.sessionStorage.setItem(UTM_STORAGE_KEY, serialized);
+            } catch (e) {}
+            setCookie('SALES_UTM', serialized, 3600 * 24 * 14);
+        } catch (e) {}
+    }
+
+    function getStoredTracking() {
+        var raw = null;
+        try {
+            raw = window.sessionStorage.getItem(UTM_STORAGE_KEY);
+        } catch (e) {}
+        if (!raw) {
+            raw = getCookie('SALES_UTM');
+        }
+        if (raw) {
+            try {
+                var parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    return parsed;
+                }
+            } catch (e) {}
+        }
+        return {};
     }
 
     function initCookieNotice() {
@@ -182,6 +256,7 @@
     }
 
     function init() {
+        captureTrackingParams();
         initPhoneMasks();
         initCookieNotice();
         document.querySelectorAll('form[data-sales-form="1"]').forEach(function (form) {
