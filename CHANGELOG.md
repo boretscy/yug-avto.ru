@@ -4,7 +4,7 @@
   - Добавлено ежедневное логирование заявок лендинга `/sales/` в JSON-файлы (`dd.mm.yyyy/leads.json` + автообновляемые симлинки `today/` и `yesterday/` по таймзоне `Europe/Moscow`) строго вне web-root и вне Git (`/var/www/admin/data/sales_logs/`).
   - В `sales-forms.js` добавлено сохранение UTM-меток (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`), `yclid`, `gclid` и внешнего `referrer` в `sessionStorage` + cookie `SALES_UTM` с передачей в `send.php` вместе с `FORM_GOAL`.
   - В `send.php` подключена отказоустойчивая запись заявки в лог под файловой блокировкой `flock(LOCK_EX)` с фиксацией флага `mail_sent`.
-  - Добавлен API-эндпоинт `sales/api/logs.php` с обязательной Bearer-авторизацией (`Authorization: Bearer <TOKEN>`, токен хранится в `/var/www/admin/data/sales_logs/.token` вне Git) и режимами `period=today`, `period=yesterday`, `date=dd.mm.yyyy`, `action=index`, `period=all` (`from`/`to`).
+  - Добавлен API-эндпоинт `sales/api/logs.php` с обязательной авторизацией (`Authorization: Bearer <TOKEN>` или временный query-fallback `?token=<TOKEN>`, токен хранится в `/var/www/admin/data/sales_logs/.token` вне Git), режимами `period=today`, `period=yesterday`, `date=dd.mm.yyyy`, `action=index`, `period=all` (`from`/`to`) и опцией `&download=1` для скачивания JSON файлом.
 
 ## [2026-12-15]
 ### Changed
