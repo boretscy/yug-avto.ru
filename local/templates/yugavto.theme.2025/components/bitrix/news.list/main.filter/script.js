@@ -440,23 +440,24 @@ rangeView_price.each(function(i, e) {
 });
 
 if (typeof window !== 'undefined') {
+    const desktopSlidesCount = document.querySelectorAll('.swiper-main-stories:not(.swiper-main-stories-mobile) .swiper-slide').length;
+    const mobileSlidesCount = document.querySelectorAll('.swiper-main-stories-mobile .swiper-slide').length;
+
     window.YAPP.SwiperMainStories = new Swiper('.swiper-main-stories', {
         pagination: { el: ".swiper-pagination", type: "fraction" },
         navigation: { nextEl: '.swiper-main-stories-button-next', prevEl: '.swiper-main-stories-button-prev' },
         slidesPerView: 1,
         spaceBetween: 24,
-        // Временно отключена автопрокрутка сторис
-        // autoplay: { delay: 5000 },
-        loop: true
+        autoplay: desktopSlidesCount > 1 ? { delay: 5000 } : false,
+        loop: desktopSlidesCount > 1
     });
 
     window.YAPP.SwiperMainStoriesM = new Swiper('.swiper-main-stories-mobile', {
         pagination: { el: ".swiper-pagination", type: "fraction" },
         navigation: { nextEl: '.swiper-main-stories-button-next-mobile', prevEl: '.swiper-main-stories-button-prev-mobile' },
         slidesPerView: 1,
-        spaceBetween: 24
-        // Временно отключена автопрокрутка сторис
-        // , autoplay: { delay: 5000 }
+        spaceBetween: 24,
+        autoplay: mobileSlidesCount > 1 ? { delay: 5000 } : false
     });
 
     window.YAPP.SwiperMainStoriesM.VIEWED = JSON.parse(localStorage.getItem('STORIES') || '[]');

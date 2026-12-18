@@ -1,3 +1,7 @@
+## [2026-12-18]
+### Changed
+- **Сторис на главной (`local/templates/yugavto.theme.2025/components/bitrix/news.list/main.filter/script.js`):** автопрокрутка (`autoplay: { delay: 5000 }`) для ПК (`SwiperMainStories`, вместе с `loop`) и мобильной (`SwiperMainStoriesM`) версий включается автоматически только при наличии более 1 слайда (`slidesCount > 1`), оставаясь выключенной при 1 активном сторис.
+
 ## [2026-12-16]
 ### Changed
 - **Детальная страница авто (`cars/views/vehicle/vehicle.php`):** для кредитных пунктов в дисклеймере и списке выгод добавлена приписка `(Оценивайте свои финансовые возможности и риски)`.
